@@ -79,6 +79,24 @@ APK de depuração gerado neste ambiente:
 build/app/outputs/flutter-apk/app-debug.apk
 ```
 
+## Web / GitHub Pages
+
+- Online em: https://startupcortex-hallen.github.io/afest/
+- Repositório: https://github.com/startupcortex-hallen/afest
+- Build:
+  `flutter build web --release --base-href /afest/ --dart-define-from-file=env.json --dart-define=APP_ENV=production`
+- Publicação: conteúdo de `build/web` (+ `.nojekyll`) na branch `gh-pages`
+  (GitHub Pages configurado com HTTPS).
+- Auth web: `https://startupcortex-hallen.github.io/afest/` e
+  `https://startupcortex-hallen.github.io/afest/**` adicionados às Redirect URLs
+  do Supabase; no navegador, a recuperação de senha redireciona para a própria
+  página.
+- Compatibilidade web: `dart:io` isolado por import condicional em
+  `lib/core/erros_rede*.dart`, preview de banner via `PreviewImagemArquivo`
+  (`Image.memory`) e ícones web/Android gerados a partir do ícone Afest do iOS.
+- Observação: a recuperação de senha no navegador depende do SMTP padrão do
+  Supabase (ver Pendências externas).
+
 ## Resultados dos testes (03/12/2026)
 
 | Teste | Resultado |
@@ -144,6 +162,11 @@ Fluxo para cadastrar um moderador de cidade:
   `org.gradle.jvmargs` e cair no heap padrão de 512 MB (OOM no release).
 - `flutter build apk --release` e `flutter build appbundle --release` concluídos
   com `--dart-define-from-file=env.json`.
+- Web publicado no GitHub Pages em 21/12/2026:
+  https://startupcortex-hallen.github.io/afest/ (repositório
+  `startupcortex-hallen/afest`, branch `gh-pages`). Código adaptado para web
+  (imports condicionais, preview de imagem e redirect de recuperação de senha) e
+  ícones Android/web atualizados com o ícone Afest.
 
 ## Pendências externas
 

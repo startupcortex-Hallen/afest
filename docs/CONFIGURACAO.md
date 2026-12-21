@@ -103,7 +103,23 @@ plano exige um provedor externo não-Firebase e fica fora do escopo desta versã
 flutter build apk --release --dart-define-from-file=env.json
 ```
 
-## 5. iOS
+## 5. Web (GitHub Pages)
+
+- URL pública: https://startupcortex-hallen.github.io/afest/
+- Repositório: `startupcortex-hallen/afest` (branch publicada: `gh-pages`).
+- Build com `--base-href /afest/`:
+
+```powershell
+flutter build web --release --base-href /afest/ --dart-define-from-file=env.json --dart-define=APP_ENV=production
+```
+
+- Publique o conteúdo de `build/web` (incluindo um arquivo `.nojekyll`) na branch
+  `gh-pages`.
+- Redirect URLs do Supabase incluem `https://startupcortex-hallen.github.io/afest/`
+  e `https://startupcortex-hallen.github.io/afest/**` para recuperação de senha.
+- No navegador, o app usa SMTP padrão do Supabase (ver limitação em Auth).
+
+## 6. iOS
 
 - Bundle id: `br.com.afest.app`.
 - `Info.plist` contém câmera, fotos e URL scheme `afest` (sem background remoto).
@@ -111,7 +127,7 @@ flutter build apk --release --dart-define-from-file=env.json
 - Configurar assinatura/team e App Links.
 - `flutter build ipa --release --dart-define-from-file=env.json` (somente macOS).
 
-## 6. Emulador
+## 7. Emulador
 
 Emulador disponível neste ambiente: `emulator-5554` (Android 12/API 31). Sem a
 anon key real, o app abre a tela de configuração intencionalmente. Com a chave:
@@ -120,7 +136,7 @@ anon key real, o app abre a tela de configuração intencionalmente. Com a chave
 flutter run --dart-define-from-file=env.json -d emulator-5554
 ```
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 - **Tela de configuração**: falta `SUPABASE_ANON_KEY` ou a URL está inválida.
 - **Login falha**: confirme e-mail/SMTP e se o perfil foi criado pelo trigger.

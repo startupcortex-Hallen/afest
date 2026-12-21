@@ -104,7 +104,22 @@ flutter build ipa --release --dart-define-from-file=env.json
 Configurar Bundle ID `br.com.afest.app`, Push Notifications, backgrounds e App
 Store Connect. TestFlight obrigatório antes da App Store.
 
-## 9. Pós-deploy
+## 9. Web (GitHub Pages)
+
+Publicado em 21/12/2026 em https://startupcortex-hallen.github.io/afest/
+(repositório `startupcortex-hallen/afest`, branch `gh-pages`, HTTPS).
+
+```powershell
+flutter build web --release --base-href /afest/ --dart-define-from-file=env.json --dart-define=APP_ENV=production
+```
+
+1. Copie o conteúdo de `build/web` para a branch `gh-pages` e inclua `.nojekyll`.
+2. No GitHub: Settings > Pages > Source `gh-pages` / root.
+3. No Supabase Auth > URL Configuration, mantenha
+   `https://startupcortex-hallen.github.io/afest/` e
+   `https://startupcortex-hallen.github.io/afest/**` em Redirect URLs.
+
+## 10. Pós-deploy
 
 - Verificar **todos** os fluxos de `docs/TESTES.md` em staging.
 - Monitorar Edge Functions e logs de Auth.
