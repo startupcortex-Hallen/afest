@@ -1,0 +1,16 @@
+project_id = "chdzcsrwwzmmvuujbnkk"
+
+[functions.criar-pagamento]
+verify_jwt = true
+
+[functions.mercado-pago-webhook]
+verify_jwt = false
+
+[functions.expirar-reservas]
+verify_jwt = false
+
+[functions.excluir-conta]
+verify_jwt = true
+
+[functions.enviar-push]
+verify_jwt = false
