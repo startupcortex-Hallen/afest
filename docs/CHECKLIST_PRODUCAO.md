@@ -61,6 +61,7 @@ Observação: nenhuma Edge Function está publicada no projeto (0 funções em
 
 - [x] Site publicado em https://startupcortex-hallen.github.io/afest/ (branch `gh-pages`, HTTPS, build release com Supabase configurado).
 - [x] Home/explorar/evento/mapa/organizador abertos sem conta; comprar, favoritar, ingressos, pedidos, notificações, perfil e painéis exigem login/cadastro com retorno à rota de origem.
+- [x] Deep links validados no navegador: `#/evento/:id` e `#/perfil` abrem sem conta; `#/favoritos` redireciona para `#/login?redirect=/favoritos`.
 - [ ] Login/cadastro/recuperação de senha validados no navegador (recuperação depende do SMTP padrão).
 - [ ] Revisão de layout em telas largas/desktop.
 

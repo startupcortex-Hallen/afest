@@ -89,8 +89,11 @@ build/app/outputs/flutter-apk/app-debug.apk
 - Repositório: https://github.com/startupcortex-hallen/afest
 - Build:
   `flutter build web --release --base-href /afest/ --dart-define-from-file=env.json --dart-define=APP_ENV=production`
-- Publicação: conteúdo de `build/web` (+ `.nojekyll`) na branch `gh-pages`
-  (GitHub Pages configurado com HTTPS).
+- Publicação: conteúdo de `build/web` (+ `.nojekyll` e `404.html` copiado de
+  `index.html`) na branch `gh-pages` (GitHub Pages configurado com HTTPS). O
+  boot inicial não usa `Navigator` próprio, preservando a rota/redirect de
+  deep links (ex.: `#/favoritos` sem conta vai para
+  `#/login?redirect=/favoritos`).
 - Auth web: `https://startupcortex-hallen.github.io/afest/` e
   `https://startupcortex-hallen.github.io/afest/**` adicionados às Redirect URLs
   do Supabase; no navegador, a recuperação de senha redireciona para a própria

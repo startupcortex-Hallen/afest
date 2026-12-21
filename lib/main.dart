@@ -72,11 +72,11 @@ class _BootAppState extends State<_BootApp> {
     }
     if (_pronto) return const AfestApp();
 
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: AfestCores.bgDark,
-        body: Container(
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: AfestCores.bgDark,
+        child: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: AfestGradientes.fundoEscuro,
           ),
