@@ -12,8 +12,8 @@ class TermosScreen extends StatelessWidget {
       titulo: 'Termos de Uso',
       secoes: const [
         (
-          '1. Sobre o Afest 1.0',
-          'O Afest 1.0 é uma plataforma de descoberta e venda de ingressos para eventos. '
+          '1. Sobre o Afest',
+          'O Afest é uma plataforma de descoberta e venda de ingressos para eventos. '
               'A operação inicial é realizada em Barreiras e Luís Eduardo Magalhães, Bahia.',
         ),
         (
@@ -244,7 +244,7 @@ class _LegalScaffold extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Documento-base do Afest 1.0. Última atualização: 06/12/2026.',
+              'Documento-base do Afest. Última atualização: 06/12/2026.',
               style: TextStyle(
                 fontSize: 10,
                 color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,

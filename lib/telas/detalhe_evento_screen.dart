@@ -5,11 +5,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/categorias_estilo.dart';
 import 'package:afest/core/constantes.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/modelos/tipo_ingresso_model.dart';
 import 'package:afest/dados/repositorios/evento_repositorio.dart';
 import 'package:afest/dados/repositorios/tipo_ingresso_repositorio.dart';
+import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/provedores/conteudo_provedor.dart';
 import 'package:afest/widgets/imagem_evento.dart';
 
@@ -97,6 +99,16 @@ class _DetalheEventoScreenState extends State<DetalheEventoScreen> {
   Future<void> _favoritar() async {
     final id = _evento?.id;
     if (id == null) return;
+    if (context.read<AuthProvedor>().usuarioAtual == null) {
+      await mostrarConviteLogin(
+        context,
+        redirect: '/evento/$id',
+        titulo: 'Entre para favoritar',
+        mensagem:
+            'Crie sua conta ou entre para salvar seus eventos favoritos.',
+      );
+      return;
+    }
     try {
       final favoritou = await context.read<ConteudoProvedor>().alternarFavorito(
         id,
@@ -118,7 +130,7 @@ class _DetalheEventoScreenState extends State<DetalheEventoScreen> {
     }
   }
 
-  void _comprar() {
+  Future<void> _comprar() async {
     final evento = _evento;
     if (evento == null) return;
     if (!_eventoFuturo) {
@@ -130,6 +142,16 @@ class _DetalheEventoScreenState extends State<DetalheEventoScreen> {
     if (_totalItens == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Escolha ao menos um ingresso.')),
+      );
+      return;
+    }
+    if (context.read<AuthProvedor>().usuarioAtual == null) {
+      await mostrarConviteLogin(
+        context,
+        redirect: '/evento/${evento.id}',
+        titulo: 'Entre para comprar',
+        mensagem:
+            'Crie sua conta ou entre para finalizar a compra dos seus ingressos.',
       );
       return;
     }
@@ -220,7 +242,7 @@ class _DetalheEventoScreenState extends State<DetalheEventoScreen> {
                 IconButton(
                   onPressed: () {
                     Share.share(
-                      '${evento.titulo}\n${formatarDataHora(evento.dataInicioIso)}\n$local\n\nAfest 1.0',
+                      '${evento.titulo}\n${formatarDataHora(evento.dataInicioIso)}\n$local\n\nAfest',
                     );
                   },
                   icon: const Icon(Icons.share_rounded),

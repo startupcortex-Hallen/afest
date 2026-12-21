@@ -1,4 +1,4 @@
-# Afest 1.0 — segunda geração baseada na experiência Festrix
+# Afest — segunda geração baseada na experiência Festrix
 
 Aplicativo Flutter de eventos, ingressos e produção cultural em português do
 Brasil, com identidade visual inspirada no Festrix (roxo/magenta, glassmorphism,
@@ -11,6 +11,10 @@ carrossel, navegação curva e passe digital com QR Code) e backend 100% Supabas
 
 ## O que está implementado
 
+- Acesso sem conta: home, explorar, detalhe do evento, mapa, perfil público da
+  produtora, termos, privacidade e suporte abrem sem login. Conta é exigida
+  apenas para comprar, favoritar, ver ingressos/pedidos/notificações, editar
+  perfil e acessar painéis, com retorno automático à tela desejada após entrar.
 - Login, cadastro, recuperação de senha e sessão persistida com Supabase Auth.
 - Home com cidade, busca instantânea, categorias, carrossel de destaques e feed de
   eventos reais da view `vw_eventos_publicos`.
@@ -167,6 +171,12 @@ Fluxo para cadastrar um moderador de cidade:
   `startupcortex-hallen/afest`, branch `gh-pages`). Código adaptado para web
   (imports condicionais, preview de imagem e redirect de recuperação de senha) e
   ícones Android/web atualizados com o ícone Afest.
+- Marca simplificada de "Afest 1.0" para **Afest** no app, Android, iOS, web e
+  textos; primeira tela agora é o app aberto (home pública).
+- Visitante navega em home, explorar, evento, mapa, organizador e páginas
+  legais; ações como comprar, favoritar, ingressos, pedidos, notificações,
+  perfil e painéis pedem login/cadastro e retornam à rota original depois de
+  entrar.
 
 ## Pendências externas
 

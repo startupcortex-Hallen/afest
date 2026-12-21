@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/core/categorias_estilo.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/categoria_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
+import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/provedores/conteudo_provedor.dart';
 import 'package:afest/widgets/cartao_evento.dart';
 
@@ -29,6 +31,16 @@ class _ExplorarTabState extends State<ExplorarTab> {
 
   Future<void> _favoritar(EventoModel evento) async {
     if (evento.id == null) return;
+    if (context.read<AuthProvedor>().usuarioAtual == null) {
+      await mostrarConviteLogin(
+        context,
+        redirect: '/explorar',
+        titulo: 'Entre para favoritar',
+        mensagem:
+            'Crie sua conta ou entre para salvar seus eventos favoritos.',
+      );
+      return;
+    }
     try {
       await context.read<ConteudoProvedor>().alternarFavorito(evento.id!);
     } catch (e) {

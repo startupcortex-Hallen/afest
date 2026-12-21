@@ -37,15 +37,36 @@ final GoRouter router = GoRouter(
     final logado = Supabase.instance.client.auth.currentSession != null;
     final local = state.uri.path;
     final autenticacao = local == '/login' || local == '/cadastro';
-    const publicas = {
-      '/login',
-      '/cadastro',
-      '/termos',
-      '/privacidade',
-      '/suporte',
-    };
-    if (!logado) return publicas.contains(local) ? null : '/login';
-    if (logado && autenticacao) return '/';
+    final publica =
+        autenticacao ||
+        local == '/' ||
+        local == '/explorar' ||
+        local == '/meus-ingressos' ||
+        local == '/perfil' ||
+        local == '/mapa' ||
+        local == '/termos' ||
+        local == '/privacidade' ||
+        local == '/suporte' ||
+        local.startsWith('/evento/') ||
+        local.startsWith('/organizador/');
+
+    if (!logado) {
+      if (publica) return null;
+      return Uri(
+        path: '/login',
+        queryParameters: {'redirect': state.uri.toString()},
+      ).toString();
+    }
+
+    if (autenticacao) {
+      final destino = state.uri.queryParameters['redirect'];
+      if (destino != null &&
+          destino.startsWith('/') &&
+          !destino.startsWith('//')) {
+        return destino;
+      }
+      return '/';
+    }
 
     final papel = AppPreferencias.tipoUsuarioCache;
     final ehAdmin = papel == 'admin';
@@ -95,7 +116,7 @@ final GoRouter router = GoRouter(
             ),
             const SizedBox(height: 12),
             Text(
-              'A rota ${state.uri} não existe no Afest 1.0.',
+              'A rota ${state.uri} não existe no Afest.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),

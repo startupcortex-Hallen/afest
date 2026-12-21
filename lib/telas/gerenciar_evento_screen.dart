@@ -80,7 +80,7 @@ class _GerenciarEventoScreenState extends State<GerenciarEventoScreen> {
       '${evento.titulo}\n'
       '${formatarDataHora(evento.dataInicioIso)}\n'
       '${evento.local ?? ''} ${evento.cidade ?? ''}\n\n'
-      'Afest 1.0 â€” eventos em Barreiras.',
+      'Afest — eventos em Barreiras.',
     );
   }
 

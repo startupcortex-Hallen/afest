@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/ingresso_model.dart';
+import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/provedores/ingressos_provedor.dart';
+import 'package:afest/widgets/botao_gradiente.dart';
 import 'package:afest/widgets/cartao_ingresso.dart';
 
 class IngressosTab extends StatefulWidget {
@@ -157,6 +161,23 @@ class _IngressosTabState extends State<IngressosTab>
   @override
   Widget build(BuildContext context) {
     final escuro = Theme.of(context).brightness == Brightness.dark;
+    final auth = context.watch<AuthProvedor>();
+    if (auth.inicializando) {
+      return Container(
+        decoration: BoxDecoration(
+          gradient: escuro
+              ? AfestGradientes.fundoEscuro
+              : AfestGradientes.fundoClaro,
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (auth.usuarioAtual == null) {
+      return _IngressosVisitante(
+        escuro: escuro,
+        onExplorar: widget.onExplorar,
+      );
+    }
     final provedor = context.watch<IngressosProvedor>();
     final listas = [provedor.ativos, provedor.usados, provedor.cancelados];
     final visiveis = listas[_indice];
@@ -308,6 +329,95 @@ class _IngressosTabState extends State<IngressosTab>
                         },
                       ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IngressosVisitante extends StatelessWidget {
+  final bool escuro;
+  final VoidCallback onExplorar;
+
+  const _IngressosVisitante({
+    required this.escuro,
+    required this.onExplorar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: escuro
+            ? AfestGradientes.fundoEscuro
+            : AfestGradientes.fundoClaro,
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 140),
+          children: [
+            Text(
+              'Meus ingressos',
+              style: TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.4,
+                color: escuro ? Colors.white : AfestCores.textLight,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              'Seus acessos, na palma da mão.',
+              style: TextStyle(
+                fontSize: 12,
+                color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,
+              ),
+            ),
+            const SizedBox(height: 60),
+            Icon(
+              Icons.confirmation_number_outlined,
+              size: 74,
+              color: AfestCores.primary.withValues(alpha: 0.85),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Seus ingressos ficam aqui',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Entre ou crie sua conta para comprar e acessar seus ingressos digitais.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,
+              ),
+            ),
+            const SizedBox(height: 24),
+            BotaoGradiente(
+              texto: 'Entrar',
+              icone: Icons.login_rounded,
+              onPressed: () =>
+                  context.push(rotaLogin(redirect: '/meus-ingressos')),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () =>
+                  context.push(rotaCadastro(redirect: '/meus-ingressos')),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              child: const Text('Criar uma conta'),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: onExplorar,
+              icon: const Icon(Icons.explore_rounded, size: 18),
+              label: const Text('Explorar eventos sem conta'),
             ),
           ],
         ),

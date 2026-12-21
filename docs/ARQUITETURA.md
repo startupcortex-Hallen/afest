@@ -1,8 +1,8 @@
-# Arquitetura do Afest 1.0
+# Arquitetura do Afest
 
 ## Visão geral
 
-Afest 1.0 é um app Flutter (Android/iOS) com backend Supabase/PostgreSQL,
+Afest é um app Flutter (Android/iOS/Web) com backend Supabase/PostgreSQL,
 autenticação Supabase Auth, Storage para imagens, Realtime para chat/notificações
 e Edge Functions para pagamentos e exclusão de conta. Não há Firebase.
 

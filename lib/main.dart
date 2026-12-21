@@ -183,7 +183,7 @@ class _TelaErroConfig extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'O Afest 1.0 não conseguiu conectar ao backend. Nenhum dado fictício será exibido.',
+                        'O Afest não conseguiu conectar ao backend. Nenhum dado fictício será exibido.',
                         style: TextStyle(color: Colors.white70),
                       ),
                       const SizedBox(height: 18),

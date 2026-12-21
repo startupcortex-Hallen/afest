@@ -34,7 +34,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["appName"] = "Afest 1.0"
+        manifestPlaceholders["appName"] = "Afest"
     }
 
     signingConfigs {

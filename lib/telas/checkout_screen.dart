@@ -374,7 +374,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'O pagamento é processado por um gateway externo. O Afest 1.0 não aprova pagamentos localmente.',
+                      'O pagamento é processado por um gateway externo. O Afest não aprova pagamentos localmente.',
                       style: TextStyle(
                         fontSize: 10,
                         color: escuro

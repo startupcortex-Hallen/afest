@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/constantes.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/provedores/auth_provedor.dart';
@@ -87,6 +88,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final escuro = Theme.of(context).brightness == Brightness.dark;
     final auth = context.watch<AuthProvedor>();
+    final redirect = GoRouterState.of(context).uri.queryParameters['redirect'];
 
     return Scaffold(
       body: Container(
@@ -106,6 +108,24 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: () =>
+                                voltarAfest(context, fallback: '/'),
+                            tooltip: 'Voltar',
+                            icon: const Icon(Icons.arrow_back_rounded),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: auth.carregando
+                                ? null
+                                : () => context.go('/'),
+                            child: const Text('Explorar sem conta'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
                       Center(
                         child: Container(
                           width: 84,
@@ -255,12 +275,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       OutlinedButton(
                         onPressed: auth.carregando
                             ? null
-                            : () => context.push('/cadastro'),
+                            : () => context.push(
+                                rotaCadastro(redirect: redirect),
+                              ),
                         child: const Text('Criar uma conta'),
                       ),
                       const SizedBox(height: 26),
                       Text(
-                        'Ao continuar, você concorda com os Termos de Uso e a Política de Privacidade do Afest 1.0.',
+                        'Ao continuar, você concorda com os Termos de Uso e a Política de Privacidade do Afest.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 10,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/widgets/botao_gradiente.dart';
@@ -69,7 +70,12 @@ class _CadastroScreenState extends State<CadastroScreen> {
           ],
         ),
       );
-      if (mounted) context.go('/login');
+      if (mounted) {
+        final redirect = GoRouterState.of(
+          context,
+        ).uri.queryParameters['redirect'];
+        context.go(rotaLogin(redirect: redirect));
+      }
     }
   }
 
@@ -77,6 +83,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
   Widget build(BuildContext context) {
     final escuro = Theme.of(context).brightness == Brightness.dark;
     final auth = context.watch<AuthProvedor>();
+    final redirect = GoRouterState.of(context).uri.queryParameters['redirect'];
 
     return Scaffold(
       body: Container(
@@ -99,7 +106,9 @@ class _CadastroScreenState extends State<CadastroScreen> {
                       Row(
                         children: [
                           IconButton(
-                            onPressed: () => context.pop(),
+                            onPressed: () =>
+                                voltarAfest(context, fallback: '/'),
+                            tooltip: 'Voltar',
                             icon: const Icon(Icons.arrow_back_rounded),
                           ),
                           const SizedBox(width: 4),
@@ -249,13 +258,13 @@ class _CadastroScreenState extends State<CadastroScreen> {
                       TextButton(
                         onPressed: auth.carregando
                             ? null
-                            : () => context.go('/login'),
+                            : () => context.go(rotaLogin(redirect: redirect)),
                         child: const Text('Já tenho conta. Entrar'),
                       ),
                       const SizedBox(height: 10),
                       Text(
                         'Seus dados são usados apenas para emitir ingressos e melhorar sua experiência. '
-                        'Nada de dados fictícios: o Afest 1.0 fala direto com o Supabase.',
+                        'Nada de dados fictícios: o Afest fala direto com o Supabase.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 10,

@@ -231,7 +231,7 @@ class _SolicitarOrganizadorScreenState
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Ao enviar, você concorda com os Termos de Uso e a Política de Privacidade do Afest 1.0.',
+                      'Ao enviar, você concorda com os Termos de Uso e a Política de Privacidade do Afest.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 9),
                     ),

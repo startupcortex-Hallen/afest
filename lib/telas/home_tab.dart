@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/categorias_estilo.dart';
 import 'package:afest/core/constantes.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
@@ -141,6 +142,16 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _favoritar(EventoModel evento) async {
     if (evento.id == null) return;
+    if (context.read<AuthProvedor>().usuarioAtual == null) {
+      await mostrarConviteLogin(
+        context,
+        redirect: '/',
+        titulo: 'Entre para favoritar',
+        mensagem:
+            'Crie sua conta ou entre para salvar seus eventos favoritos.',
+      );
+      return;
+    }
     try {
       final favoritou = await context.read<ConteudoProvedor>().alternarFavorito(
         evento.id!,
@@ -295,7 +306,7 @@ class _HomeTabState extends State<HomeTab> {
                             shaderCallback: (rect) =>
                                 AfestGradientes.primario.createShader(rect),
                             child: const Text(
-                              'Afest 1.0',
+                              'Afest',
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w800,

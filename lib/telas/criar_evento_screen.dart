@@ -211,7 +211,7 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
           ),
           content: Text(
             status == 'publicado'
-                ? 'O evento já está visível na vitrine do Afest 1.0.'
+                ? 'O evento já está visível na vitrine do Afest.'
                 : 'O evento foi salvo com status "$status" e passará pela moderação antes de aparecer na vitrine.',
           ),
           actions: [

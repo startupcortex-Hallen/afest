@@ -97,7 +97,7 @@ plano exige um provedor externo não-Firebase e fica fora do escopo desta versã
 - Permissões: INTERNET, CAMERA, POST_NOTIFICATIONS, ACCESS_NETWORK_STATE.
 - `android/key.properties` é obrigatório para assinatura real; sem ele o build de
   release usa debug signing (apenas para teste local). Nunca versionar esse arquivo.
-- Ícones e splash foram gerados localmente (Afest 1.0).
+- Ícones e splash foram gerados localmente (Afest).
 
 ```powershell
 flutter build apk --release --dart-define-from-file=env.json

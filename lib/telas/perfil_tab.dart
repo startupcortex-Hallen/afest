@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/provedores/auth_provedor.dart';
@@ -58,6 +59,17 @@ class PerfilTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final escuro = Theme.of(context).brightness == Brightness.dark;
     final auth = context.watch<AuthProvedor>();
+    if (auth.inicializando) {
+      return Container(
+        decoration: BoxDecoration(
+          gradient: escuro
+              ? AfestGradientes.fundoEscuro
+              : AfestGradientes.fundoClaro,
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (auth.usuarioAtual == null) return const _PerfilVisitante();
     final tema = context.watch<TemaProvedor>();
     final conteudo = context.watch<ConteudoProvedor>();
     final ingressos = context.watch<IngressosProvedor>();
@@ -289,7 +301,7 @@ class PerfilTab extends StatelessWidget {
                         style: TextStyle(fontSize: 14),
                       ),
                       subtitle: const Text(
-                        'Visual noturno do Afest 1.0',
+                        'Visual noturno do Afest',
                         style: TextStyle(fontSize: 11),
                       ),
                     ),
@@ -383,12 +395,12 @@ class PerfilTab extends StatelessWidget {
               _Secao(titulo: 'Sobre'),
               _Item(
                 icone: Icons.info_outline_rounded,
-                titulo: 'Afest 1.0',
+                titulo: 'Afest',
                 subtitulo: 'Eventos, ingressos e experiências',
                 onTap: () {
                   showAboutDialog(
                     context: context,
-                    applicationName: 'Afest 1.0',
+                    applicationName: 'Afest',
                     applicationVersion: '1.0.0',
                     applicationLegalese:
                         'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
@@ -551,6 +563,160 @@ class _Item extends StatelessWidget {
         ),
         subtitle: Text(subtitulo, style: const TextStyle(fontSize: 11)),
         trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+      ),
+    );
+  }
+}
+
+class _PerfilVisitante extends StatelessWidget {
+  const _PerfilVisitante();
+
+  @override
+  Widget build(BuildContext context) {
+    final escuro = Theme.of(context).brightness == Brightness.dark;
+    final tema = context.watch<TemaProvedor>();
+    return Container(
+      decoration: BoxDecoration(
+        gradient: escuro
+            ? AfestGradientes.fundoEscuro
+            : AfestGradientes.fundoClaro,
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 130),
+          children: [
+            Container(
+              margin: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+              decoration: BoxDecoration(
+                gradient: AfestGradientes.primario,
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [
+                  BoxShadow(
+                    color: AfestCores.primary.withValues(alpha: 0.35),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white70, width: 2),
+                    ),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      color: Colors.white,
+                      size: 36,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Olá, festeiro!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Entre ou crie sua conta para comprar ingressos, favoritar eventos e acompanhar seus pedidos.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                  const SizedBox(height: 18),
+                  ElevatedButton.icon(
+                    onPressed: () =>
+                        context.push(rotaLogin(redirect: '/perfil')),
+                    icon: const Icon(Icons.login_rounded, size: 18),
+                    label: const Text('Entrar'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AfestCores.primaryDark,
+                      minimumSize: const Size.fromHeight(46),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton(
+                    onPressed: () =>
+                        context.push(rotaCadastro(redirect: '/perfil')),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white70),
+                      minimumSize: const Size.fromHeight(46),
+                    ),
+                    child: const Text('Criar uma conta'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            _Secao(titulo: 'Preferências'),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(
+                color: escuro ? AfestCores.cardDark : Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: escuro
+                      ? AfestCores.borderDark
+                      : AfestCores.borderLight,
+                ),
+              ),
+              child: SwitchListTile(
+                value: tema.modoNoturno,
+                onChanged: (_) => tema.alternarTema(),
+                secondary: const Icon(Icons.dark_mode_outlined),
+                title: const Text('Modo escuro', style: TextStyle(fontSize: 14)),
+                subtitle: const Text(
+                  'Visual noturno do Afest',
+                  style: TextStyle(fontSize: 11),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _Secao(titulo: 'Sobre'),
+            _Item(
+              icone: Icons.info_outline_rounded,
+              titulo: 'Afest',
+              subtitulo: 'Eventos, ingressos e experiências',
+              onTap: () {
+                showAboutDialog(
+                  context: context,
+                  applicationName: 'Afest',
+                  applicationVersion: '1.0.0',
+                  applicationLegalese:
+                      'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
+                );
+              },
+            ),
+            _Item(
+              icone: Icons.description_outlined,
+              titulo: 'Termos de Uso',
+              subtitulo: 'Regras da plataforma',
+              onTap: () => context.push('/termos'),
+            ),
+            _Item(
+              icone: Icons.privacy_tip_outlined,
+              titulo: 'Política de Privacidade',
+              subtitulo: 'Tratamento de dados e LGPD',
+              onTap: () => context.push('/privacidade'),
+            ),
+            _Item(
+              icone: Icons.support_agent_rounded,
+              titulo: 'Suporte',
+              subtitulo: 'Fale com o Afest',
+              onTap: () => context.push('/suporte'),
+            ),
+          ],
+        ),
       ),
     );
   }

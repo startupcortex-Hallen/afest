@@ -149,7 +149,7 @@ class _PainelOrganizadorScreenState extends State<PainelOrganizadorScreen> {
         SnackBar(
           content: Text(
             status == 'publicado'
-                ? 'Evento publicado no Afest 1.0.'
+                ? 'Evento publicado no Afest.'
                 : 'Evento enviado para moderação (status: $status).',
           ),
         ),

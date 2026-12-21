@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>O Afest 1.0 usa a cÃ¢mera para ler QR Codes de ingressos e realizar check-in.</string>
+	<string>O Afest usa a câmera para ler QR Codes de ingressos e realizar check-in.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O Afest 1.0 acessa suas fotos para enviar avatar, banner do evento e anexos de conversa.</string>
+	<string>O Afest acessa suas fotos para enviar avatar, banner do evento e anexos de conversa.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>O Afest 1.0 usa sua localizaÃ§Ã£o apenas para ordenar os eventos mais prÃ³ximos de vocÃª.</string>
+	<string>O Afest usa sua localização apenas para ordenar os eventos mais próximos de você.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Afest 1.0</string>
+	<string>Afest</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Afest 1.0</string>
+	<string>Afest</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -35,7 +35,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>Afest 1.0</string>
+				<string>afest</string>
 			</array>
 		</dict>
 	</array>

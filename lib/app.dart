@@ -32,7 +32,7 @@ class _AppMaterial extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = context.watch<TemaProvedor>();
     return MaterialApp.router(
-      title: 'Afest 1.0',
+      title: 'Afest',
       debugShowCheckedModeBanner: false,
       theme: AfestTema.tema(false),
       darkTheme: AfestTema.tema(true),

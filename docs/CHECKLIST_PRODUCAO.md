@@ -49,7 +49,7 @@ Observação: nenhuma Edge Function está publicada no projeto (0 funções em
 
 ## Lojas
 
-- [ ] Nome Afest 1.0, ícone, splash, screenshots e descrição (nome, ícones Android/iOS/web e splash OK; screenshots e descrição pendentes).
+- [ ] Nome Afest, ícone, splash, screenshots e descrição (nome, ícones Android/iOS/web e splash OK; screenshots e descrição pendentes).
 - [x] applicationId `br.com.afest.app` / bundle id `br.com.afest.app`.
 - [x] Versão e build number incrementados (`1.0.0+4`).
 - [ ] Política de privacidade URL pública.
@@ -60,6 +60,7 @@ Observação: nenhuma Edge Function está publicada no projeto (0 funções em
 ## Web (GitHub Pages)
 
 - [x] Site publicado em https://startupcortex-hallen.github.io/afest/ (branch `gh-pages`, HTTPS, build release com Supabase configurado).
+- [x] Home/explorar/evento/mapa/organizador abertos sem conta; comprar, favoritar, ingressos, pedidos, notificações, perfil e painéis exigem login/cadastro com retorno à rota de origem.
 - [ ] Login/cadastro/recuperação de senha validados no navegador (recuperação depende do SMTP padrão).
 - [ ] Revisão de layout em telas largas/desktop.
 

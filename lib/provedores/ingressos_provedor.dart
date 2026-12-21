@@ -33,6 +33,9 @@ class IngressosProvedor extends ChangeNotifier {
     }
     if (_carregando && !forcar) return;
     if (_carregado && !forcar && _usuarioId == uid) return;
+    if (_usuarioId != null && _usuarioId != uid) {
+      _ingressos = [];
+    }
     _usuarioId = uid;
     _carregando = true;
     _erro = null;

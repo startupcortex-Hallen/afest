@@ -1,7 +1,7 @@
 class Constantes {
   Constantes._();
 
-  static const String appName = 'Afest 1.0';
+  static const String appName = 'Afest';
   static const String emailSuporte = 'suporte@afest.app';
   static const String whatsappSuporte = '';
 
@@ -16,7 +16,7 @@ class Constantes {
     'Gastronomia',
   ];
 
-  /// Operação inicial do Afest 1.0: somente o oeste baiano.
+  /// Operação inicial do Afest: somente o oeste baiano.
   static const List<Map<String, String>> cidades = [
     {'nome': 'Barreiras', 'estado': 'Bahia', 'uf': 'BA'},
     {'nome': 'Luís Eduardo Magalhães', 'estado': 'Bahia', 'uf': 'BA'},
