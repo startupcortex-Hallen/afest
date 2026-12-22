@@ -23,6 +23,7 @@ class NavCurvo extends StatelessWidget {
       items: const [
         Icon(Icons.explore_rounded, size: 27, color: Colors.white),
         Icon(Icons.category_rounded, size: 26, color: Colors.white),
+        Icon(Icons.room_service_rounded, size: 26, color: Colors.white),
         Icon(Icons.confirmation_number_rounded, size: 26, color: Colors.white),
         Icon(Icons.person_rounded, size: 26, color: Colors.white),
       ],

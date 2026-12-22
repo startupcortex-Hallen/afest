@@ -50,25 +50,26 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
     }
   }
 
-  Future<void> _moderar(OrganizadorModel org, bool aprovar) async {
+  Future<void> _moderar(OrganizadorModel org, String status) async {
     setState(() => _processando = org.id);
     try {
-      await _usuarioRepo.aprovarOrganizador(
+      final rotulo = status == 'aprovado'
+          ? 'aprovado'
+          : status == 'suspenso'
+          ? 'suspenso'
+          : status == 'rejeitado'
+          ? 'recusado'
+          : 'atualizado';
+      await _usuarioRepo.moderarOrganizador(
         org.id,
-        aprovar,
-        motivo: aprovar
-            ? null
-            : 'Cadastro recusado pela administração do Afest.',
+        status,
+        motivo: status == 'rejeitado'
+            ? 'Cadastro recusado pela administração do Afest.'
+            : null,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            aprovar
-                ? '${org.nomeExibicao} aprovado.'
-                : '${org.nomeExibicao} recusado.',
-          ),
-        ),
+        SnackBar(content: Text('${org.nomeExibicao} $rotulo.')),
       );
       await _carregar();
     } catch (e) {
@@ -88,6 +89,8 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
       case 'rejeitado':
       case 'recusado':
         return AfestCores.danger;
+      case 'suspenso':
+        return AfestCores.amber;
       default:
         return AfestCores.amber;
     }
@@ -131,7 +134,7 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
             children: [
               Text(
-                'Produtores de Barreiras',
+                'Organizadores e donos de eventos',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -141,7 +144,8 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
               const SizedBox(height: 4),
               Text(
                 '$pendentes solicitação(ões) aguardando aprovação. '
-                'A aprovação libera a criação de eventos, mas a moderação de cada evento continua ativa.',
+                'A aprovação libera a criação de eventos, mas a moderação de cada evento continua ativa. '
+                'Perfis suspensos ficam impedidos de publicar.',
                 style: TextStyle(
                   fontSize: 11,
                   color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,
@@ -241,7 +245,7 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
                               TextButton(
                                 onPressed: ocupado
                                     ? null
-                                    : () => _moderar(org, true),
+                                    : () => _moderar(org, 'aprovado'),
                                 child: const Text(
                                   'Aprovar',
                                   style: TextStyle(color: AfestCores.success),
@@ -250,13 +254,53 @@ class _OrganizadoresAdminScreenState extends State<OrganizadoresAdminScreen> {
                               TextButton(
                                 onPressed: ocupado
                                     ? null
-                                    : () => _moderar(org, false),
+                                    : () => _moderar(org, 'rejeitado'),
                                 child: const Text(
                                   'Recusar',
                                   style: TextStyle(color: AfestCores.danger),
                                 ),
                               ),
                             ],
+                            if (org.statusAprovacao == 'aprovado')
+                              TextButton(
+                                onPressed: ocupado
+                                    ? null
+                                    : () => _moderar(org, 'suspenso'),
+                                child: const Text(
+                                  'Suspender',
+                                  style: TextStyle(color: AfestCores.amber),
+                                ),
+                              ),
+                            if (org.statusAprovacao == 'suspenso') ...[
+                              TextButton(
+                                onPressed: ocupado
+                                    ? null
+                                    : () => _moderar(org, 'aprovado'),
+                                child: const Text(
+                                  'Reativar',
+                                  style: TextStyle(color: AfestCores.success),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: ocupado
+                                    ? null
+                                    : () => _moderar(org, 'rejeitado'),
+                                child: const Text(
+                                  'Recusar',
+                                  style: TextStyle(color: AfestCores.danger),
+                                ),
+                              ),
+                            ],
+                            if (org.statusAprovacao == 'rejeitado')
+                              TextButton(
+                                onPressed: ocupado
+                                    ? null
+                                    : () => _moderar(org, 'aprovado'),
+                                child: const Text(
+                                  'Aprovar',
+                                  style: TextStyle(color: AfestCores.success),
+                                ),
+                              ),
                           ],
                         ),
                       ],

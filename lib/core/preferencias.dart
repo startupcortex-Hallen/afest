@@ -46,12 +46,9 @@ class AppPreferencias {
     await _prefs?.remove('cidade_uf');
   }
 
-  /// Barreiras é a cidade padrão da operação inicial.
-  static Future<void> garantirCidadePadrao() async {
-    final nome = cidadeNome;
-    if (nome == 'Barreiras' || nome == 'Luís Eduardo Magalhães') return;
-    await salvarCidade(id: 'barreiras', nome: 'Barreiras', uf: 'BA');
-  }
+  /// Mantém a cidade escolhida pelo usuário. A primeira cidade ativa é
+  /// definida pelo app a partir do Supabase, sem lista fixa no código.
+  static Future<void> garantirCidadePadrao() async {}
 
   static String get localizacaoExibicao {
     final nome = cidadeNome;

@@ -6,13 +6,13 @@ class ServicoRepositorio {
   final _supabase = SupabaseService();
 
   Future<void> inserir(ServicoModel servico) async {
-    await _supabase.table('servicos').insert(servico.toMap());
+    await _supabase.table('servicos').insert(servico.toInsertMap());
   }
 
   Future<void> atualizar(ServicoModel servico) async {
     await _supabase
         .table('servicos')
-        .update(servico.toMap())
+        .update(servico.toUpdateMap())
         .eq('id', servico.id!);
   }
 
@@ -83,6 +83,62 @@ class ServicoRepositorio {
     return (data as List)
         .map((e) => ServicoModel.fromMap(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<ServicoModel>> listarMeus(String prestadorId) async {
+    final data = await _supabase.consulta(
+      () => _supabase
+          .table('servicos')
+          .select()
+          .eq('prestador_id', prestadorId)
+          .order('criado_em', ascending: false),
+      nome: 'meus_servicos',
+    );
+    return ServicoModel.fromMapList(data);
+  }
+
+  Future<List<ServicoModel>> listarAdmin() async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc('admin_listar_servicos'),
+      nome: 'servicos_admin',
+    );
+    final lista = (data as List)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+    return ServicoModel.fromMapList(lista);
+  }
+
+  Future<Map<String, dynamic>> moderarAdmin(
+    String servicoId,
+    String status, {
+    String? motivo,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_moderar_servico',
+        params: {
+          'p_servico_id': servicoId,
+          'p_status': status,
+          'p_motivo': motivo,
+        },
+      ),
+      nome: 'moderar_servico',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> excluirAdmin(
+    String servicoId, {
+    String? motivo,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_excluir_servico',
+        params: {'p_servico_id': servicoId, 'p_motivo': motivo},
+      ),
+      nome: 'excluir_servico_admin',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
   }
 
   Future<List<ServicoModel>> buscar(

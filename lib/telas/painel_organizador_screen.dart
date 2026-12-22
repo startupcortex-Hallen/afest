@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/constantes.dart';
 import 'package:afest/core/tema.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/repositorios/checkin_repositorio.dart';
+import 'package:afest/dados/repositorios/cidade_repositorio.dart';
 import 'package:afest/dados/repositorios/evento_repositorio.dart';
 import 'package:afest/dados/repositorios/ingresso_repositorio.dart';
 import 'package:afest/dados/repositorios/pedido_repositorio.dart';
@@ -26,17 +28,28 @@ class _PainelOrganizadorScreenState extends State<PainelOrganizadorScreen> {
   final PedidoRepositorio _pedidoRepo = PedidoRepositorio();
   final CheckinRepositorio _checkinRepo = CheckinRepositorio();
   final UsuarioRepositorio _usuarioRepo = UsuarioRepositorio();
+  final CidadeRepositorio _cidadeRepo = CidadeRepositorio();
   Map<String, dynamic> _dashboard = {};
   List<EventoModel> _eventos = [];
+  List<CidadeModel> _cidades = [];
   bool _carregando = true;
   String? _erro;
   int _periodoDias = 30;
-  String _cidadeFiltro = 'Barreiras';
+  String _cidadeFiltro = 'Todas';
 
   @override
   void initState() {
     super.initState();
     _carregar();
+    _carregarCidades();
+  }
+
+  Future<void> _carregarCidades() async {
+    try {
+      final cidades = await _cidadeRepo.listarAtivas();
+      if (!mounted) return;
+      setState(() => _cidades = cidades);
+    } catch (_) {}
   }
 
   Future<void> _carregar() async {
@@ -52,7 +65,6 @@ class _PainelOrganizadorScreenState extends State<PainelOrganizadorScreen> {
           ? await _repo.listarTodos()
           : await _repo.listarPorOrganizador(uid);
       final eventos = todos
-          .where((evento) => Constantes.cidadePermitida(evento.cidade))
           .where((evento) {
             if (_cidadeFiltro == 'Todas') return true;
             return Constantes.normalizarCidade(evento.cidade) ==
@@ -239,10 +251,10 @@ class _PainelOrganizadorScreenState extends State<PainelOrganizadorScreen> {
                         isDense: true,
                       ),
                       items: [
-                        ...Constantes.nomesCidades.map(
+                        ..._cidades.map(
                           (cidade) => DropdownMenuItem(
-                            value: cidade,
-                            child: Text(cidade),
+                            value: cidade.nome,
+                            child: Text(cidade.nome),
                           ),
                         ),
                         const DropdownMenuItem(
@@ -426,11 +438,15 @@ class _PainelOrganizadorScreenState extends State<PainelOrganizadorScreen> {
                 if (auth.isAdmin) ...[
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
+                    onPressed: () => context.push('/administracao'),
+                    icon: const Icon(Icons.admin_panel_settings_rounded),
+                    label: const Text('Painel administrativo completo'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
                     onPressed: () => context.push('/moderadores'),
                     icon: const Icon(Icons.admin_panel_settings_outlined),
-                    label: const Text(
-                      'Moderadores de cidade (Barreiras e Luís Eduardo Magalhães)',
-                    ),
+                    label: const Text('Moderadores de cidade'),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(

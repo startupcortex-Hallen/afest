@@ -7,9 +7,11 @@ import 'package:afest/core/constantes.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/categoria_model.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/modelos/tipo_ingresso_model.dart';
 import 'package:afest/dados/repositorios/categoria_repositorio.dart';
+import 'package:afest/dados/repositorios/cidade_repositorio.dart';
 import 'package:afest/dados/repositorios/evento_repositorio.dart';
 import 'package:afest/dados/repositorios/tipo_ingresso_repositorio.dart';
 import 'package:afest/dados/servicos/storage_servico.dart';
@@ -34,14 +36,17 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
   final _capacidade = TextEditingController(text: '200');
   final _preco = TextEditingController(text: '50,00');
   final _quantidade = TextEditingController(text: '200');
-  String _cidadeSelecionada = 'Barreiras';
+  String? _cidadeSelecionada;
+  String _estadoSelecionado = 'BA';
 
   final EventoRepositorio _eventoRepo = EventoRepositorio();
   final TipoIngressoRepositorio _tipoRepo = TipoIngressoRepositorio();
   final CategoriaRepositorio _categoriaRepo = CategoriaRepositorio();
+  final CidadeRepositorio _cidadeRepo = CidadeRepositorio();
   final StorageService _storage = StorageService();
 
   List<CategoriaModel> _categorias = [];
+  List<CidadeModel> _cidades = [];
   String? _categoriaId;
   String _classificacao = 'Livre';
   DateTime _inicio = DateTime.now().add(const Duration(days: 7, hours: 2));
@@ -52,13 +57,35 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
   @override
   void initState() {
     super.initState();
-    final cidadePreferida = AppPreferencias.cidadeNome;
-    if (Constantes.cidadePermitida(cidadePreferida)) {
-      _cidadeSelecionada = Constantes.cidadeOficial(cidadePreferida);
-    }
     final data = _inicio;
     _inicio = DateTime(data.year, data.month, data.day, 20, 0);
     _carregarCategorias();
+    _carregarCidades();
+  }
+
+  Future<void> _carregarCidades() async {
+    try {
+      final cidades = await _cidadeRepo.listarAtivas();
+      if (!mounted) return;
+      final idSalvo = AppPreferencias.cidadeId;
+      final nomeSalvo = AppPreferencias.cidadeNome;
+      CidadeModel? selecionada;
+      for (final cidade in cidades) {
+        if ((idSalvo != null && cidade.id == idSalvo) ||
+            (nomeSalvo != null &&
+                Constantes.normalizarCidade(cidade.nome) ==
+                    Constantes.normalizarCidade(nomeSalvo))) {
+          selecionada = cidade;
+          break;
+        }
+      }
+      selecionada ??= cidades.isNotEmpty ? cidades.first : null;
+      setState(() {
+        _cidades = cidades;
+        _cidadeSelecionada = selecionada?.nome;
+        _estadoSelecionado = selecionada?.uf ?? 'BA';
+      });
+    } catch (_) {}
   }
 
   Future<void> _carregarCategorias() async {
@@ -136,6 +163,10 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
       setState(() => _erro = 'A data do evento precisa estar no futuro.');
       return;
     }
+    if (_cidadeSelecionada == null || _cidadeSelecionada!.isEmpty) {
+      setState(() => _erro = 'Selecione a cidade do evento.');
+      return;
+    }
     setState(() {
       _enviando = true;
       _erro = null;
@@ -165,7 +196,7 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
         horario: DateFormat('HH:mm').format(_inicio),
         local: _endereco.text.trim(),
         cidade: _cidadeSelecionada,
-        estado: 'BA',
+        estado: _estadoSelecionado,
         latitude: latitude,
         longitude: longitude,
         preco: preco,
@@ -356,27 +387,39 @@ class _CriarEventoScreenState extends State<CriarEventoScreen> {
               ),
               const Divider(),
               DropdownButtonFormField<String>(
+                key: ValueKey('cidade-evento-${_cidadeSelecionada ?? ''}'),
                 initialValue: _cidadeSelecionada,
                 decoration: const InputDecoration(
                   labelText: 'Cidade do evento',
                   prefixIcon: Icon(Icons.location_city_rounded),
                 ),
-                items: Constantes.nomesCidades
+                items: _cidades
                     .map(
-                      (cidade) =>
-                          DropdownMenuItem(value: cidade, child: Text(cidade)),
+                      (cidade) => DropdownMenuItem(
+                        value: cidade.nome,
+                        child: Text('${cidade.nome} (${cidade.uf})'),
+                      ),
                     )
                     .toList(),
                 onChanged: (cidade) {
-                  if (cidade != null) {
-                    setState(() => _cidadeSelecionada = cidade);
-                  }
+                  if (cidade == null) return;
+                  final modelo = _cidades.firstWhere(
+                    (c) => c.nome == cidade,
+                    orElse: () => _cidades.first,
+                  );
+                  setState(() {
+                    _cidadeSelecionada = cidade;
+                    _estadoSelecionado = modelo.uf;
+                  });
                 },
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Atendimento inicial: Barreiras e Luís Eduardo Magalhães — Bahia (BA).',
-                style: TextStyle(fontSize: 10, color: Colors.grey),
+              Text(
+                'Cidades disponíveis conforme cadastro publicado pela administração.',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,
+                ),
               ),
               const SizedBox(height: 12),
               TextFormField(

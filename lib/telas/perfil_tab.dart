@@ -21,6 +21,10 @@ class PerfilTab extends StatelessWidget {
         return 'Administrador';
       case 'organizador':
         return 'Organizador';
+      case 'prestador':
+        return 'Prestador de serviços';
+      case 'lojista':
+        return 'Lojista';
       case 'artista':
         return 'Artista';
       default:
@@ -244,7 +248,7 @@ class PerfilTab extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     _Estatistica(
-                      valor: '1.0',
+                      valor: '1.1',
                       rotulo: 'Versão',
                       icone: Icons.auto_awesome_rounded,
                     ),
@@ -276,6 +280,18 @@ class PerfilTab extends StatelessWidget {
                 titulo: 'Eventos favoritos',
                 subtitulo: '${conteudo.favoritos.length} salvos',
                 onTap: () => context.push('/favoritos'),
+              ),
+              const SizedBox(height: 8),
+              _Secao(titulo: 'Serviços'),
+              _Item(
+                icone: Icons.room_service_outlined,
+                titulo: auth.isPrestador
+                    ? 'Meu perfil profissional'
+                    : 'Divulgar meus serviços',
+                subtitulo: auth.isPrestador
+                    ? 'Profissão, disponibilidade e serviços'
+                    : 'Cadastre sua profissão para aparecer na aba Serviços',
+                onTap: () => context.push('/meu-perfil-profissional'),
               ),
               const SizedBox(height: 8),
               _Secao(titulo: 'Preferências'),
@@ -384,10 +400,15 @@ class PerfilTab extends StatelessWidget {
                 const SizedBox(height: 8),
                 _Secao(titulo: 'Administração'),
                 _Item(
+                  icone: Icons.admin_panel_settings_rounded,
+                  titulo: 'Painel administrativo',
+                  subtitulo: 'Usuários, serviços, cidades e auditoria',
+                  onTap: () => context.push('/administracao'),
+                ),
+                _Item(
                   icone: Icons.admin_panel_settings_outlined,
                   titulo: 'Moderadores de cidade',
-                  subtitulo:
-                      'Vincular contas a Barreiras e Luís Eduardo Magalhães',
+                  subtitulo: 'Vincular contas às cidades publicadas',
                   onTap: () => context.push('/moderadores'),
                 ),
               ],
@@ -401,7 +422,7 @@ class PerfilTab extends StatelessWidget {
                   showAboutDialog(
                     context: context,
                     applicationName: 'Afest',
-                    applicationVersion: '1.0.0',
+                    applicationVersion: '1.1.0',
                     applicationLegalese:
                         'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
                   );
@@ -691,7 +712,7 @@ class _PerfilVisitante extends StatelessWidget {
                 showAboutDialog(
                   context: context,
                   applicationName: 'Afest',
-                  applicationVersion: '1.0.0',
+                  applicationVersion: '1.1.0',
                   applicationLegalese:
                       'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
                 );

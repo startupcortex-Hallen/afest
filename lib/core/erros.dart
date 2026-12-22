@@ -75,6 +75,27 @@ class Erros {
     'EMAIL_AUSENTE': 'Sua conta não possui e-mail para pagamento.',
     'FCM_NAO_CONFIGURADO': 'Recurso não configurado no servidor.',
     'USE_O_FLUXO_DE_EXCLUSAO_PROPRIA': 'Use a exclusão da própria conta.',
+    'PROFISSIONAL_NAO_ENCONTRADO': 'Profissional não encontrado.',
+    'SERVICO_NAO_ENCONTRADO': 'Serviço não encontrado.',
+    'LOJISTA_NAO_ENCONTRADO': 'Lojista não encontrado.',
+    'NOME_LOJA_OBRIGATORIO': 'Informe o nome da loja.',
+    'NOME_PROFISSIONAL_OBRIGATORIO': 'Informe o nome profissional.',
+    'NOME_OBRIGATORIO': 'Informe o nome.',
+    'ESTADO_OBRIGATORIO': 'Informe o estado.',
+    'UF_INVALIDA': 'Informe uma UF válida com 2 letras.',
+    'CATEGORIA_EM_USO':
+        'Esta categoria está em uso por profissionais e não pode ser excluída.',
+    'CATEGORIA_JA_EXISTE': 'Já existe uma categoria com este nome.',
+    'CATEGORIA_NAO_ENCONTRADA': 'Categoria não encontrada.',
+    'CIDADE_EM_USO':
+        'Esta cidade possui dados vinculados e não pode ser excluída. Desative-a para ocultá-la do app.',
+    'CIDADE_JA_EXISTE': 'Já existe uma cidade com este nome e UF.',
+    'CIDADE_NAO_ENCONTRADA': 'Cidade não encontrada.',
+    'CIDADE_NAO_ATENDIDA': 'Esta cidade não está publicada no aplicativo.',
+    'NAO_ALTERE_SUA_CONTA': 'Você não pode suspender ou banir a própria conta.',
+    'ULTIMO_ADMIN': 'Não é possível remover o último administrador ativo.',
+    'CONTA_EXCLUIDA': 'Esta conta foi excluída e não pode ser reativada.',
+    'FUNCAO_INVALIDA': 'Função de usuário inválida.',
   };
 
   static AppException tratar(Object erro, {String? fallback}) {

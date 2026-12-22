@@ -5,6 +5,7 @@ import 'package:afest/core/tema.dart';
 import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/provedores/conteudo_provedor.dart';
 import 'package:afest/provedores/ingressos_provedor.dart';
+import 'package:afest/provedores/servicos_provedor.dart';
 import 'package:afest/provedores/tema_provedor.dart';
 import 'package:afest/router.dart';
 
@@ -18,6 +19,7 @@ class AfestApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TemaProvedor()),
         ChangeNotifierProvider(create: (_) => AuthProvedor()..init()),
         ChangeNotifierProvider(create: (_) => ConteudoProvedor()),
+        ChangeNotifierProvider(create: (_) => ServicosProvedor()),
         ChangeNotifierProvider(create: (_) => IngressosProvedor()),
       ],
       child: const _AppMaterial(),

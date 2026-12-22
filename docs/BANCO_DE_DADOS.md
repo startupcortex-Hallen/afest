@@ -75,6 +75,36 @@ qualificados. `EXECUTE` é revogado do público e concedido apenas ao papel cert
 - `vw_equipe_evento` — membros com nome/e-mail para o organizador.
 - `perfis_publicos` — somente `id`, `nome`, `avatar`, `tipo`, `cidade`, `criado_em`.
 
+## Serviços, profissionais, lojistas e cidades dinâmicas (22/12/2026)
+
+Migration aditiva: `20261222000100_servicos_profissionais_cidades_admin.sql`.
+
+- `categorias_profissionais` — catálogo de profissões (com seed de sugestões,
+  sem profissionais fictícios).
+- `profissionais` — perfil 1:1 com `profiles`, profissão, cidade, contato,
+  disponibilidade e `status_aprovacao` (`pendente`/`aprovado`/`rejeitado`/`suspenso`).
+- `lojistas` — cadastro comercial gerenciado pelo admin.
+- `usuario_funcoes` — funções extras (`prestador`, `lojista`, `organizador`,
+  `artista`) sem duplicar conta.
+- `servicos` ganhou `status_aprovacao`, `cidade_id` e `atualizado_em`; escrita
+  direta limitada por colunas (aprovação somente via RPC admin).
+- Views públicas: `vw_profissionais_publicos` e `vw_servicos_publicos` (apenas
+  aprovados e contas ativas). `vw_eventos_publicos` oculta contas não ativas.
+- `profiles.tipo_usuario` ampliado para `prestador`/`lojista`; status ganhou
+  `banido`.
+- RPCs administrativas auditadas: `admin_alterar_tipo_usuario`,
+  `admin_alterar_status_usuario`, `admin_atribuir_funcao`,
+  `admin_remover_funcao`, `admin_moderar_profissional`,
+  `admin_salvar_profissional`, `admin_excluir_profissional`,
+  `admin_moderar_servico`, `admin_excluir_servico`,
+  `admin_salvar_categoria_profissional`,
+  `admin_excluir_categoria_profissional`, `admin_salvar_cidade`,
+  `admin_excluir_cidade`, `admin_salvar_lojista`, `admin_moderar_lojista`,
+  `admin_moderar_organizador`, `admin_listar_profissionais`,
+  `admin_listar_servicos`, `admin_listar_lojistas`.
+- Cidades dinâmicas: `cidade_operacao_permitida` consulta `cidades.ativo`;
+  validação de moderadores por trigger; leitura pública apenas de cidades ativas.
+
 ## Backup e recuperação
 
 - Migrations são versionadas e reaplicáveis em ambiente novo.

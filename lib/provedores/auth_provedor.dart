@@ -39,6 +39,8 @@ class AuthProvedor extends ChangeNotifier {
   bool get isOrganizador => _usuarioAtual?.cargo == 'organizador';
   bool get isAdmin => _usuarioAtual?.cargo == 'admin';
   bool get isArtista => _usuarioAtual?.cargo == 'artista';
+  bool get isPrestador => _usuarioAtual?.cargo == 'prestador';
+  bool get isLojista => _usuarioAtual?.cargo == 'lojista';
   bool get isModerador => _ehModerador;
   bool get temPerfil => _usuarioAtual != null;
 
@@ -100,6 +102,23 @@ class AuthProvedor extends ChangeNotifier {
       try {
         final perfil = await _repo.buscarPorId(id);
         if (perfil != null) {
+          if (perfil.status != 'ativo') {
+            _usuarioAtual = null;
+            _logado = false;
+            _ehModerador = false;
+            await AppPreferencias.limparSessaoLocal();
+            try {
+              await SupabaseService().auth.signOut();
+            } catch (_) {}
+            notifyListeners();
+            if (perfil.status == 'banido') {
+              return 'Sua conta foi banida pela administração.';
+            }
+            if (perfil.status == 'suspenso') {
+              return 'Sua conta está suspensa. Entre em contato com o suporte.';
+            }
+            return 'Sua conta não está ativa. Entre em contato com o suporte.';
+          }
           _usuarioAtual = perfil;
           _logado = true;
           await AppPreferencias.salvarTipoUsuario(perfil.cargo);

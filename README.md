@@ -214,3 +214,33 @@ Fluxo para cadastrar um moderador de cidade:
 - `flutter analyze` sem issues; 30 testes aprovados; APK final instalado no Pixel_8_Fresh.
 - Relatório completo: `C:\Users\Linhu\Downloads\AFEST_1.0_LANCAMENTO_BARREIRAS.md`.
 - Ainda dependem de configuração externa/teste final: Mercado Pago, push, PITR/backups e publicação nas lojas (auth sem confirmação, Storage e build release assinado concluídos em 21/12/2026).
+
+## Evolução de serviços, cidades e administração (22/12/2026)
+
+- Tema inicia no modo claro por padrão; botão de alternância ao lado do seletor
+  de cidade na Home, com preferência persistida e telas respeitando o tema.
+- Nova aba **Serviços** no menu flutuante: busca, filtros por profissão,
+  profissionais aprovados da cidade selecionada, perfil público e contato.
+- Cadastro individual de prestador em **Serviços → Sou profissional** (ou
+  **Perfil → Serviços**): profissão, dados, cidade, disponibilidade e CRUD de
+  serviços próprios. Perfis e serviços novos/alterados ficam pendentes até a
+  aprovação administrativa (RLS + triggers no Supabase).
+- Contas e funções: `usuario`, `artista`, `prestador`, `lojista`,
+  `organizador`, `admin`; funções extras em `usuario_funcoes` sem duplicar conta.
+  Atribuição/alteração somente por RPC administrativa (`is_admin()` no servidor).
+- Painel administrativo em **Perfil → Administração → Painel administrativo**
+  (`/administracao`): visão geral, usuários e contas (consultar, alterar tipo,
+  funções extras, suspender, banir, reativar), profissionais e serviços
+  (aprovar, rejeitar, suspender, reativar, editar, excluir), categorias
+  profissionais, cidades, lojistas, organizadores, moderadores e auditoria.
+- Cidades dinâmicas: o seletor da Home carrega as cidades ativas do Supabase;
+  a whitelist fixa do app e do banco foi substituída por consulta ao cadastro.
+  Cidades novas criadas no painel aparecem no app sem nova versão.
+- Migration nova: `supabase/migrations/20261222000100_servicos_profissionais_cidades_admin.sql`
+  (aditiva/idempotente, RLS, views públicas, triggers de reaprovação e RPCs
+  auditadas em `auditoria_logs`). **Pendente de aplicação no projeto Supabase**
+  porque este ambiente não possui token/credencial administrativa do Supabase;
+  aplicar com `supabase db push` ou no SQL Editor antes de usar os novos
+  recursos em produção.
+- `flutter analyze` sem issues; `flutter test` com 36 testes aprovados; build web
+  release gerado e publicado na branch `gh-pages`.

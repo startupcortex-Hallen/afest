@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TemaProvedor extends ChangeNotifier {
-  bool _modoNoturno = true;
+  bool _modoNoturno = false;
   bool get modoNoturno => _modoNoturno;
 
   TemaProvedor() {
@@ -11,7 +11,7 @@ class TemaProvedor extends ChangeNotifier {
 
   Future<void> _carregarTema() async {
     final prefs = await SharedPreferences.getInstance();
-    _modoNoturno = prefs.getBool('modo_noturno') ?? true;
+    _modoNoturno = prefs.getBool('modo_noturno') ?? false;
     notifyListeners();
   }
 

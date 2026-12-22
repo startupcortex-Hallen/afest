@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:afest/core/constantes.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/modelos/organizador_model.dart';
@@ -50,7 +49,6 @@ class _PerfilOrganizadorScreenState extends State<PerfilOrganizadorScreen> {
         _organizador = organizador;
         _eventos = eventos
             .where((evento) => evento.status == 'publicado')
-            .where((evento) => Constantes.cidadePermitida(evento.cidade))
             .toList();
         _carregando = false;
       });

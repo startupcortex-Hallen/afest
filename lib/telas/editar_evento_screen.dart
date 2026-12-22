@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:afest/core/constantes.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/categoria_model.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/repositorios/categoria_repositorio.dart';
+import 'package:afest/dados/repositorios/cidade_repositorio.dart';
 import 'package:afest/dados/repositorios/evento_repositorio.dart';
 import 'package:afest/dados/servicos/storage_servico.dart';
 import 'package:afest/widgets/botao_gradiente.dart';
@@ -35,11 +36,14 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
   final _acessibilidade = TextEditingController();
   final _eventoRepo = EventoRepositorio();
   final _categoriaRepo = CategoriaRepositorio();
+  final _cidadeRepo = CidadeRepositorio();
   final _storage = StorageService();
   EventoModel? _evento;
   List<CategoriaModel> _categorias = [];
+  List<CidadeModel> _cidades = [];
   String? _categoriaId;
-  String _cidade = 'Barreiras';
+  String _cidade = '';
+  String _estado = 'BA';
   String _classificacao = 'Livre';
   DateTime _inicio = DateTime.now().add(const Duration(days: 7));
   DateTime? _fim;
@@ -73,6 +77,7 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
     try {
       final evento = await _eventoRepo.buscarPorId(widget.eventoId);
       final categorias = await _categoriaRepo.listarAtivas();
+      final cidades = await _cidadeRepo.listarAtivas();
       if (!mounted) return;
       if (evento == null) {
         setState(() {
@@ -91,9 +96,8 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
       _cancelamento.text = evento.politicaCancelamento ?? '';
       _acessibilidade.text = evento.acessibilidade ?? '';
       _categoriaId = evento.categoriaId;
-      _cidade = Constantes.cidadePermitida(evento.cidade)
-          ? Constantes.cidadeOficial(evento.cidade)
-          : 'Barreiras';
+      _cidade = evento.cidade ?? (cidades.isNotEmpty ? cidades.first.nome : '');
+      _estado = evento.estado ?? 'BA';
       _classificacao = evento.classificacaoEtaria;
       _inicio = evento.dataInicio ?? _inicio;
       _fim = evento.dataFim;
@@ -101,6 +105,7 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
       setState(() {
         _evento = evento;
         _categorias = categorias;
+        _cidades = cidades;
         _carregando = false;
       });
     } catch (e) {
@@ -183,7 +188,7 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
         horario: DateFormat('HH:mm').format(_inicio),
         local: _endereco.text.trim(),
         cidade: _cidade,
-        estado: 'BA',
+        estado: _estado,
         latitude: latitude,
         longitude: longitude,
         preco: evento.preco,
@@ -323,13 +328,33 @@ class _EditarEventoScreenState extends State<EditarEventoScreen> {
                         labelText: 'Cidade',
                         prefixIcon: Icon(Icons.location_city_rounded),
                       ),
-                      items: Constantes.nomesCidades
-                          .map(
-                            (c) => DropdownMenuItem(value: c, child: Text(c)),
-                          )
-                          .toList(),
+                      items: [
+                        ..._cidades.map(
+                          (c) => DropdownMenuItem(
+                            value: c.nome,
+                            child: Text('${c.nome} (${c.uf})'),
+                          ),
+                        ),
+                        if (_cidade.isNotEmpty &&
+                            !_cidades.any((c) => c.nome == _cidade))
+                          DropdownMenuItem(
+                            value: _cidade,
+                            child: Text(_cidade),
+                          ),
+                      ],
                       onChanged: (v) {
-                        if (v != null) setState(() => _cidade = v);
+                        if (v == null) return;
+                        CidadeModel? modelo;
+                        for (final c in _cidades) {
+                          if (c.nome == v) {
+                            modelo = c;
+                            break;
+                          }
+                        }
+                        setState(() {
+                          _cidade = v;
+                          if (modelo != null) _estado = modelo.uf;
+                        });
                       },
                     ),
                     const SizedBox(height: 12),

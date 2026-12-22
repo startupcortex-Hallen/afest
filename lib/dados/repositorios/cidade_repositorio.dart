@@ -29,26 +29,59 @@ class CidadeRepositorio {
   }
 
   Future<void> inserir(CidadeModel cidade) async {
-    await _supabase.consulta(
-      () => _supabase.table('cidades').insert(cidade.toMap()..remove('id')),
-      nome: 'criar_cidade',
+    await salvarAdmin(
+      nome: cidade.nome,
+      estado: cidade.estado,
+      uf: cidade.uf,
+      ativo: cidade.ativo == 1,
     );
   }
 
   Future<void> atualizar(CidadeModel cidade) async {
-    await _supabase.consulta(
-      () => _supabase
-          .table('cidades')
-          .update(cidade.toMap()..remove('id'))
-          .eq('id', cidade.id!),
-      nome: 'atualizar_cidade',
+    await salvarAdmin(
+      id: cidade.id,
+      nome: cidade.nome,
+      estado: cidade.estado,
+      uf: cidade.uf,
+      ativo: cidade.ativo == 1,
     );
   }
 
   Future<void> deletar(String id) async {
-    await _supabase.consulta(
-      () => _supabase.table('cidades').delete().eq('id', id),
+    await excluirAdmin(id);
+  }
+
+  Future<Map<String, dynamic>> salvarAdmin({
+    String? id,
+    required String nome,
+    required String estado,
+    required String uf,
+    required bool ativo,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_salvar_cidade',
+        params: {
+          'p_id': id,
+          'p_nome': nome,
+          'p_estado': estado,
+          'p_uf': uf,
+          'p_ativo': ativo,
+        },
+      ),
+      nome: 'salvar_cidade',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> excluirAdmin(String id) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_excluir_cidade',
+        params: {'p_id': id},
+      ),
       nome: 'excluir_cidade',
     );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
   }
 }

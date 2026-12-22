@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/categorias_estilo.dart';
-import 'package:afest/core/constantes.dart';
 import 'package:afest/core/navegacao.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
@@ -48,11 +47,6 @@ class _DetalheEventoScreenState extends State<DetalheEventoScreen> {
     try {
       final evento = await _eventoRepo.buscarPorId(widget.eventoId);
       if (evento == null) throw StateError('Evento não encontrado.');
-      if (!Constantes.cidadePermitida(evento.cidade)) {
-        throw StateError(
-          'Este evento está fora das cidades atendidas: Barreiras e Luís Eduardo Magalhães.',
-        );
-      }
       final tipos = await _tipoRepo.listarPorEvento(widget.eventoId);
       if (!mounted) return;
       setState(() {

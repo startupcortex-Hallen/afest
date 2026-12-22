@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
-import 'package:afest/core/constantes.dart';
 import 'package:afest/core/tema.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/moderador_cidade_model.dart';
+import 'package:afest/dados/repositorios/cidade_repositorio.dart';
 import 'package:afest/dados/repositorios/moderador_cidade_repositorio.dart';
 import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/widgets/botao_gradiente.dart';
@@ -18,8 +19,10 @@ class ModeradoresCidadeScreen extends StatefulWidget {
 
 class _ModeradoresCidadeScreenState extends State<ModeradoresCidadeScreen> {
   final _repo = ModeradorCidadeRepositorio();
+  final _cidadeRepo = CidadeRepositorio();
   final _email = TextEditingController();
-  String _cidade = Constantes.nomesCidades.first;
+  String _cidade = '';
+  List<CidadeModel> _cidades = [];
   List<ModeradorCidadeModel> _moderadores = [];
   bool _carregando = true;
   bool _enviando = false;
@@ -29,6 +32,20 @@ class _ModeradoresCidadeScreenState extends State<ModeradoresCidadeScreen> {
   void initState() {
     super.initState();
     _carregar();
+    _carregarCidades();
+  }
+
+  Future<void> _carregarCidades() async {
+    try {
+      final cidades = await _cidadeRepo.listarAtivas();
+      if (!mounted) return;
+      setState(() {
+        _cidades = cidades;
+        if (_cidade.isEmpty && cidades.isNotEmpty) {
+          _cidade = cidades.first.nome;
+        }
+      });
+    } catch (_) {}
   }
 
   @override
@@ -68,6 +85,10 @@ class _ModeradoresCidadeScreenState extends State<ModeradoresCidadeScreen> {
   Future<void> _adicionar() async {
     if (validarEmail(_email.text) != null) {
       setState(() => _erro = 'Informe um e-mail válido.');
+      return;
+    }
+    if (_cidade.isEmpty) {
+      setState(() => _erro = 'Selecione uma cidade.');
       return;
     }
     setState(() {
@@ -200,16 +221,17 @@ class _ModeradoresCidadeScreenState extends State<ModeradoresCidadeScreen> {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      initialValue: _cidade,
+                      key: ValueKey(_cidade),
+                      initialValue: _cidade.isEmpty ? null : _cidade,
                       decoration: const InputDecoration(
                         labelText: 'Cidade',
                         prefixIcon: Icon(Icons.location_city_rounded),
                       ),
-                      items: Constantes.nomesCidades
+                      items: _cidades
                           .map(
                             (cidade) => DropdownMenuItem(
-                              value: cidade,
-                              child: Text(cidade),
+                              value: cidade.nome,
+                              child: Text('${cidade.nome} (${cidade.uf})'),
                             ),
                           )
                           .toList(),

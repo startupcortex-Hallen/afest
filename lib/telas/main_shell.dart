@@ -6,6 +6,7 @@ import 'package:afest/telas/explorar_tab.dart';
 import 'package:afest/telas/home_tab.dart';
 import 'package:afest/telas/ingressos_tab.dart';
 import 'package:afest/telas/perfil_tab.dart';
+import 'package:afest/telas/servicos_tab.dart';
 import 'package:afest/widgets/nav_curvo.dart';
 
 class MainShell extends StatefulWidget {
@@ -24,15 +25,16 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    _indice = widget.initialIndex.clamp(0, 3);
+    _indice = widget.initialIndex.clamp(0, 4);
     _paginas = [
       HomeTab(
         onVerTodos: () => _trocarTab(1),
-        onAbrirPerfil: () => _trocarTab(3),
+        onAbrirPerfil: () => _trocarTab(4),
       ),
       const ExplorarTab(),
+      const ServicosTab(),
       IngressosTab(onExplorar: () => _trocarTab(0)),
-      PerfilTab(onAbrirIngressos: () => _trocarTab(2)),
+      PerfilTab(onAbrirIngressos: () => _trocarTab(3)),
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -43,7 +45,7 @@ class _MainShellState extends State<MainShell> {
 
   void _trocarTab(int indice) {
     setState(() => _indice = indice);
-    if (indice == 2) {
+    if (indice == 3) {
       context.read<IngressosProvedor>().carregar();
     }
   }

@@ -3,6 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
+import 'package:afest/telas/admin_auditoria_screen.dart';
+import 'package:afest/telas/admin_categorias_profissionais_screen.dart';
+import 'package:afest/telas/admin_cidades_screen.dart';
+import 'package:afest/telas/admin_lojistas_screen.dart';
+import 'package:afest/telas/admin_painel_screen.dart';
+import 'package:afest/telas/admin_profissionais_screen.dart';
+import 'package:afest/telas/admin_usuarios_screen.dart';
 import 'package:afest/telas/cadastro_screen.dart';
 import 'package:afest/telas/checkout_screen.dart';
 import 'package:afest/telas/criar_evento_screen.dart';
@@ -19,11 +26,13 @@ import 'package:afest/telas/login_screen.dart';
 import 'package:afest/telas/main_shell.dart';
 import 'package:afest/telas/mapa_eventos_screen.dart';
 import 'package:afest/telas/meus_pedidos_screen.dart';
+import 'package:afest/telas/meu_perfil_profissional_screen.dart';
 import 'package:afest/telas/moderacao_cidade_screen.dart';
 import 'package:afest/telas/moderadores_cidade_screen.dart';
 import 'package:afest/telas/notificacoes_screen.dart';
 import 'package:afest/telas/painel_organizador_screen.dart';
 import 'package:afest/telas/perfil_organizador_screen.dart';
+import 'package:afest/telas/perfil_profissional_screen.dart';
 import 'package:afest/telas/scanner_screen.dart';
 import 'package:afest/telas/solicitar_organizador_screen.dart';
 
@@ -41,6 +50,7 @@ final GoRouter router = GoRouter(
         autenticacao ||
         local == '/' ||
         local == '/explorar' ||
+        local == '/servicos' ||
         local == '/meus-ingressos' ||
         local == '/perfil' ||
         local == '/mapa' ||
@@ -48,6 +58,7 @@ final GoRouter router = GoRouter(
         local == '/privacidade' ||
         local == '/suporte' ||
         local.startsWith('/evento/') ||
+        local.startsWith('/profissional/') ||
         local.startsWith('/organizador/');
 
     if (!logado) {
@@ -75,6 +86,10 @@ final GoRouter router = GoRouter(
 
     if (local.startsWith('/moderadores') && !ehAdmin) return '/';
     if (local.startsWith('/organizadores') && !ehAdmin) return '/';
+    if ((local == '/administracao' || local.startsWith('/admin-')) &&
+        !ehAdmin) {
+      return '/';
+    }
     if (local.startsWith('/editar-organizador') && !ehAdmin && !ehOrganizador) {
       return '/';
     }
@@ -141,12 +156,26 @@ final GoRouter router = GoRouter(
       builder: (_, _) => const MainShell(initialIndex: 1),
     ),
     GoRoute(
-      path: '/meus-ingressos',
+      path: '/servicos',
       builder: (_, _) => const MainShell(initialIndex: 2),
     ),
     GoRoute(
-      path: '/perfil',
+      path: '/meus-ingressos',
       builder: (_, _) => const MainShell(initialIndex: 3),
+    ),
+    GoRoute(
+      path: '/perfil',
+      builder: (_, _) => const MainShell(initialIndex: 4),
+    ),
+    GoRoute(
+      path: '/profissional/:id',
+      builder: (context, state) => PerfilProfissionalScreen(
+        profissionalId: state.pathParameters['id'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/meu-perfil-profissional',
+      builder: (_, _) => const MeuPerfilProfissionalScreen(),
     ),
     GoRoute(
       path: '/evento/:id',
@@ -194,6 +223,34 @@ final GoRouter router = GoRouter(
       builder: (_, _) => const EditarPerfilScreen(),
     ),
     GoRoute(path: '/admin', builder: (_, _) => const PainelOrganizadorScreen()),
+    GoRoute(
+      path: '/administracao',
+      builder: (_, _) => const AdminPainelScreen(),
+    ),
+    GoRoute(
+      path: '/admin-usuarios',
+      builder: (_, _) => const AdminUsuariosScreen(),
+    ),
+    GoRoute(
+      path: '/admin-profissionais',
+      builder: (_, _) => const AdminProfissionaisScreen(),
+    ),
+    GoRoute(
+      path: '/admin-categorias-profissionais',
+      builder: (_, _) => const AdminCategoriasProfissionaisScreen(),
+    ),
+    GoRoute(
+      path: '/admin-cidades',
+      builder: (_, _) => const AdminCidadesScreen(),
+    ),
+    GoRoute(
+      path: '/admin-lojistas',
+      builder: (_, _) => const AdminLojistasScreen(),
+    ),
+    GoRoute(
+      path: '/admin-auditoria',
+      builder: (_, _) => const AdminAuditoriaScreen(),
+    ),
     GoRoute(
       path: '/moderacao',
       builder: (_, _) => const ModeracaoCidadeScreen(),

@@ -4,8 +4,10 @@ import 'package:afest/core/constantes.dart';
 import 'package:afest/core/erros.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/dados/modelos/categoria_model.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/dados/repositorios/categoria_repositorio.dart';
+import 'package:afest/dados/repositorios/cidade_repositorio.dart';
 import 'package:afest/dados/repositorios/evento_repositorio.dart';
 import 'package:afest/dados/repositorios/favorito_repositorio.dart';
 import 'package:afest/dados/supabase_client.dart';
@@ -14,39 +16,89 @@ class ConteudoProvedor extends ChangeNotifier {
   final EventoRepositorio _eventoRepo = EventoRepositorio();
   final CategoriaRepositorio _categoriaRepo = CategoriaRepositorio();
   final FavoritoRepositorio _favoritoRepo = FavoritoRepositorio();
+  final CidadeRepositorio _cidadeRepo = CidadeRepositorio();
 
   List<EventoModel> _eventos = [];
   List<CategoriaModel> _categorias = [];
+  List<CidadeModel> _cidades = [];
+  CidadeModel? _cidadeAtual;
   Set<String> _favoritos = {};
   bool _carregando = true;
   bool _carregado = false;
   String? _erro;
-  String _cidade = 'Barreiras';
-
-  ConteudoProvedor() {
-    final preferida = AppPreferencias.cidadeNome;
-    _cidade = Constantes.cidadePermitida(preferida)
-        ? Constantes.cidadeOficial(preferida)
-        : 'Barreiras';
-  }
 
   List<EventoModel> get eventos => _eventos;
   List<CategoriaModel> get categorias => _categorias;
+  List<CidadeModel> get cidades => _cidades;
+  CidadeModel? get cidadeAtual => _cidadeAtual;
   Set<String> get favoritos => _favoritos;
   bool get carregando => _carregando;
   String? get erro => _erro;
-  String get cidade => _cidade;
+  String get cidade => _cidadeAtual?.nome ?? 'Sua cidade';
 
-  void definirCidade(String cidade) {
-    final oficial = Constantes.cidadeOficial(cidade);
-    if (!Constantes.cidadePermitida(oficial)) return;
-    if (_cidade == oficial) return;
-    _cidade = oficial;
+  Future<void> definirCidade(CidadeModel cidade) async {
+    _cidadeAtual = cidade;
+    if (cidade.id != null) {
+      await AppPreferencias.salvarCidade(
+        id: cidade.id!,
+        nome: cidade.nome,
+        uf: cidade.uf,
+      );
+    }
     notifyListeners();
   }
 
+  Future<void> _ajustarCidadeSelecionada() async {
+    if (_cidades.isEmpty) {
+      _cidadeAtual = null;
+      return;
+    }
+    CidadeModel? encontrada;
+    final atual = _cidadeAtual;
+    if (atual != null) {
+      for (final cidade in _cidades) {
+        if ((atual.id != null && cidade.id == atual.id) ||
+            Constantes.normalizarCidade(cidade.nome) ==
+                Constantes.normalizarCidade(atual.nome)) {
+          encontrada = cidade;
+          break;
+        }
+      }
+    }
+    final idSalvo = AppPreferencias.cidadeId;
+    if (encontrada == null && idSalvo != null && idSalvo.isNotEmpty) {
+      for (final cidade in _cidades) {
+        if (cidade.id == idSalvo) {
+          encontrada = cidade;
+          break;
+        }
+      }
+    }
+    final nomeSalvo = AppPreferencias.cidadeNome;
+    if (encontrada == null && nomeSalvo != null && nomeSalvo.isNotEmpty) {
+      for (final cidade in _cidades) {
+        if (Constantes.normalizarCidade(cidade.nome) ==
+            Constantes.normalizarCidade(nomeSalvo)) {
+          encontrada = cidade;
+          break;
+        }
+      }
+    }
+    encontrada ??= _cidades.first;
+    _cidadeAtual = encontrada;
+    if (encontrada.id != null) {
+      await AppPreferencias.salvarCidade(
+        id: encontrada.id!,
+        nome: encontrada.nome,
+        uf: encontrada.uf,
+      );
+    }
+  }
+
   List<EventoModel> get eventosCidade {
-    final cidadeNormalizada = Constantes.normalizarCidade(_cidade);
+    final atual = _cidadeAtual;
+    if (atual == null) return [];
+    final cidadeNormalizada = Constantes.normalizarCidade(atual.nome);
     return _eventos.where((evento) {
       return Constantes.normalizarCidade(evento.cidade) == cidadeNormalizada;
     }).toList();
@@ -139,11 +191,12 @@ class ConteudoProvedor extends ChangeNotifier {
       final resultados = await Future.wait([
         _eventoRepo.listarPublicos(limite: 100),
         _categoriaRepo.listarAtivas(),
+        _cidadeRepo.listarAtivas(),
       ]);
-      _eventos = (resultados[0] as List<EventoModel>)
-          .where((evento) => Constantes.cidadePermitida(evento.cidade))
-          .toList();
+      _eventos = resultados[0] as List<EventoModel>;
       _categorias = resultados[1] as List<CategoriaModel>;
+      _cidades = resultados[2] as List<CidadeModel>;
+      await _ajustarCidadeSelecionada();
       if (SupabaseService().temSessao) {
         final ids = await _favoritoRepo.listarEventosFavoritos();
         _favoritos = ids.toSet();
@@ -188,6 +241,8 @@ class ConteudoProvedor extends ChangeNotifier {
   void limpar() {
     _eventos = [];
     _categorias = [];
+    _cidades = [];
+    _cidadeAtual = null;
     _favoritos = {};
     _carregado = false;
     _erro = null;

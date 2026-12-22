@@ -123,4 +123,86 @@ class UsuarioRepositorio {
       nome: 'anonimizar_conta',
     );
   }
+
+  Future<List<Map<String, dynamic>>> listarFuncoes() async {
+    final data = await _supabase.consulta(
+      () => _supabase
+          .table('usuario_funcoes')
+          .select('profile_id,funcao,status')
+          .order('criado_em'),
+      nome: 'usuario_funcoes',
+    );
+    return data;
+  }
+
+  Future<Map<String, dynamic>> alterarStatusUsuario(
+    String userId,
+    String status, {
+    String? motivo,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_alterar_status_usuario',
+        params: {
+          'p_user_id': userId,
+          'p_status': status,
+          'p_motivo': motivo,
+        },
+      ),
+      nome: 'alterar_status_usuario',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> atribuirFuncao(
+    String userId,
+    String funcao, {
+    String status = 'ativo',
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_atribuir_funcao',
+        params: {
+          'p_user_id': userId,
+          'p_funcao': funcao,
+          'p_status': status,
+        },
+      ),
+      nome: 'atribuir_funcao',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> removerFuncao(
+    String userId,
+    String funcao,
+  ) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_remover_funcao',
+        params: {'p_user_id': userId, 'p_funcao': funcao},
+      ),
+      nome: 'remover_funcao',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> moderarOrganizador(
+    String profileId,
+    String status, {
+    String? motivo,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_moderar_organizador',
+        params: {
+          'p_profile_id': profileId,
+          'p_status': status,
+          'p_motivo': motivo,
+        },
+      ),
+      nome: 'moderar_organizador',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
 }

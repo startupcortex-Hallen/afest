@@ -3,13 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/core/ajudantes.dart';
 import 'package:afest/core/categorias_estilo.dart';
-import 'package:afest/core/constantes.dart';
 import 'package:afest/core/navegacao.dart';
-import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
+import 'package:afest/dados/modelos/cidade_model.dart';
 import 'package:afest/dados/modelos/evento_model.dart';
 import 'package:afest/provedores/auth_provedor.dart';
 import 'package:afest/provedores/conteudo_provedor.dart';
+import 'package:afest/provedores/tema_provedor.dart';
 import 'package:afest/widgets/avatar_usuario.dart';
 import 'package:afest/widgets/cartao_evento.dart';
 import 'package:afest/widgets/cartao_evento_compacto.dart';
@@ -82,7 +82,17 @@ class _HomeTabState extends State<HomeTab> {
 
   Future<void> _escolherCidade() async {
     final provedor = context.read<ConteudoProvedor>();
-    final escolhida = await showModalBottomSheet<String>(
+    final cidades = provedor.cidades;
+    if (cidades.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Nenhuma cidade disponível no momento.'),
+        ),
+      );
+      return;
+    }
+    final escolhida = await showModalBottomSheet<CidadeModel>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -96,24 +106,31 @@ class _HomeTabState extends State<HomeTab> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
-              ...Constantes.cidades.map(
-                (cidade) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.location_on_outlined),
-                  title: Text(cidade['nome']!),
-                  subtitle: Text(cidade['uf']!),
-                  trailing: provedor.cidade == cidade['nome']
-                      ? const Icon(
-                          Icons.check_circle_rounded,
-                          color: AfestCores.primary,
-                        )
-                      : null,
-                  onTap: () => Navigator.pop(ctx, cidade['nome']),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: cidades
+                      .map(
+                        (cidade) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.location_on_outlined),
+                          title: Text(cidade.nome),
+                          subtitle: Text(cidade.uf),
+                          trailing: provedor.cidadeAtual?.id == cidade.id
+                              ? const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AfestCores.primary,
+                                )
+                              : null,
+                          onTap: () => Navigator.pop(ctx, cidade),
+                        ),
+                      )
+                      .toList(),
                 ),
               ),
               const SizedBox(height: 6),
               Text(
-                'A operação inicial é em Barreiras. Luís Eduardo Magalhães está em expansão controlada.',
+                'As cidades disponíveis são cadastradas e publicadas pela administração.',
                 style: TextStyle(
                   fontSize: 10,
                   color: Theme.of(context).brightness == Brightness.dark
@@ -127,16 +144,7 @@ class _HomeTabState extends State<HomeTab> {
       ),
     );
     if (escolhida == null || !mounted) return;
-    final dados = Constantes.cidades.firstWhere(
-      (c) => c['nome'] == escolhida,
-      orElse: () => {'nome': escolhida, 'uf': 'BA'},
-    );
-    await AppPreferencias.salvarCidade(
-      id: escolhida.toLowerCase(),
-      nome: escolhida,
-      uf: dados['uf'] ?? 'BA',
-    );
-    provedor.definirCidade(escolhida);
+    await provedor.definirCidade(escolhida);
     if (mounted) setState(() {});
   }
 
@@ -301,7 +309,29 @@ class _HomeTabState extends State<HomeTab> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 4),
+                          IconButton(
+                            onPressed: () =>
+                                context.read<TemaProvedor>().alternarTema(),
+                            tooltip: escuro
+                                ? 'Ativar modo claro'
+                                : 'Ativar modo escuro',
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            icon: Icon(
+                              escuro
+                                  ? Icons.light_mode_rounded
+                                  : Icons.dark_mode_rounded,
+                              size: 20,
+                              color: escuro
+                                  ? Colors.white
+                                  : AfestCores.textLight,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
                           ShaderMask(
                             shaderCallback: (rect) =>
                                 AfestGradientes.primario.createShader(rect),
@@ -512,15 +542,6 @@ class _HomeTabState extends State<HomeTab> {
                   hasScrollBody: false,
                   child: _EstadoVazio(
                     cidade: provedor.cidade,
-                    onBarreiras: () async {
-                      await AppPreferencias.salvarCidade(
-                        id: 'barreiras',
-                        nome: 'Barreiras',
-                        uf: 'BA',
-                      );
-                      provedor.definirCidade('Barreiras');
-                      if (mounted) setState(() {});
-                    },
                     onLimpar: () {
                       _busca.clear();
                       setState(() {
@@ -831,17 +852,11 @@ class _ChipCategoria extends StatelessWidget {
 class _EstadoVazio extends StatelessWidget {
   final String cidade;
   final VoidCallback onLimpar;
-  final VoidCallback onBarreiras;
 
-  const _EstadoVazio({
-    required this.cidade,
-    required this.onLimpar,
-    required this.onBarreiras,
-  });
+  const _EstadoVazio({required this.cidade, required this.onLimpar});
 
   @override
   Widget build(BuildContext context) {
-    final outraCidade = cidade != 'Barreiras';
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 40, 32, 120),
       child: Column(
@@ -854,31 +869,20 @@ class _EstadoVazio extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            outraCidade
-                ? 'Ainda não há eventos em $cidade'
-                : 'Nenhum evento encontrado',
+            'Ainda não há eventos em $cidade',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          Text(
-            outraCidade
-                ? 'Luís Eduardo Magalhães está em expansão. A operação inicial está concentrada em Barreiras.'
-                : 'Tente outra busca, categoria ou filtro.',
+          const Text(
+            'Tente outra busca, categoria, filtro ou escolha outra cidade no topo.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
-          if (outraCidade)
-            ElevatedButton.icon(
-              onPressed: onBarreiras,
-              icon: const Icon(Icons.location_city_rounded),
-              label: const Text('Ver eventos em Barreiras'),
-            )
-          else
-            OutlinedButton(
-              onPressed: onLimpar,
-              child: const Text('Limpar filtros'),
-            ),
+          OutlinedButton(
+            onPressed: onLimpar,
+            child: const Text('Limpar filtros'),
+          ),
         ],
       ),
     );
