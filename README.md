@@ -249,3 +249,39 @@ Fluxo para cadastrar um moderador de cidade:
   perfil e serviço, aprovação/rejeição/suspensão, CRUD de cidades, categorias,
   profissionais, serviços e lojistas, suspensão/banimento/reativação de conta,
   visibilidade nas views públicas e registro em auditoria.
+
+## Barreiras 360° (23/12/2026)
+
+- A segunda aba do menu flutuante agora é **Barreiras 360°** (substitui a aba
+  Explorar): cabeçalho com cidade Barreiras-BA, busca com debounce, filtros
+  combináveis, localização opcional, mapa e atalho de cadastro.
+- Seções: Acontecendo agora, Festas deste fim de semana, Próximos eventos,
+  Bares e pubs, Restaurantes e experiências, Casas de shows, Música ao vivo,
+  Lugares mais frequentados, Eventos gratuitos, Estabelecimentos abertos agora e
+  Recomendações para você.
+- Página do estabelecimento com galeria, endereço, status de funcionamento por
+  dia/horário especial (inclusive pós-meia-noite), mapa, contatos/redes, rota
+  externa, "Quero conhecer", programação, fontes e verificação.
+- Página do evento 360°: banner, dados, atração, local, lotes, compra reutilizando
+  o checkout/ingressos existente, mapa/rota, compartilhamento e **RSVP** com
+  estados distintos (interesse, presença confirmada, ingresso comprado),
+  contadores públicos, lista de participantes somente com consentimento
+  (`profiles.mostrar_presenca_publica`, padrão falso), cancelamento e bloqueio de
+  duplicidade.
+- Mapa 360° com pins diferentes para estabelecimentos e eventos, localização
+  atual somente com autorização, distância em linha reta quando disponível e
+  rota no Google Maps.
+- Painel administrativo em **Perfil → Administração → Painel administrativo →
+  Barreiras 360°**: CRUD de estabelecimentos/categorias, aprovação/suspensão,
+  verificação, destaque, fotos, links, horários, fontes, vínculo de eventos,
+  verificação de eventos e consulta de confirmações de presença.
+- Dados reais: 45 estabelecimentos de Barreiras (fontes Turismo/Prefeitura,
+  OpenStreetMap, Encontra Barreiras, Guia Barreiras e Click&Disk), cada um com
+  conta operacional própria, 45 registros de fonte, 34 com coordenadas reais, e
+  2 eventos oficiais verificados (Réveillon 2027 e Barreiras Folia 2027).
+  Detalhes e pendências de dados em `docs/BARREIRAS_360.md`.
+- Migrations aplicadas no Supabase: `20261223000100_barreiras360_schema.sql` e
+  `20261223000200_barreiras360_rls_rpcs.sql` (RLS, views públicas, RPCs admin e
+  auditoria). Testes de integração reais do módulo: 56 verificações aprovadas,
+  com limpeza dos dados de teste. `flutter analyze` sem issues e `flutter test`
+  com 42 testes aprovados; web 1.2.0 build 6 publicado em `gh-pages`.

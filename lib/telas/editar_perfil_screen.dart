@@ -21,6 +21,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
   final _telefone = TextEditingController();
   bool _carregado = false;
   bool _enviando = false;
+  bool _mostrarPresenca = false;
   String? _erro;
 
   @override
@@ -30,6 +31,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
     final usuario = context.read<AuthProvedor>().usuarioAtual;
     _nome.text = usuario?.nome ?? '';
     _telefone.text = usuario?.telefone ?? '';
+    _mostrarPresenca = usuario?.mostrarPresencaPublica ?? false;
     _carregado = true;
   }
 
@@ -78,6 +80,7 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
       usuario.copyWith(
         nome: _nome.text.trim(),
         telefone: _telefone.text.trim(),
+        mostrarPresencaPublica: _mostrarPresenca,
       ),
     );
     if (!mounted) return;
@@ -192,6 +195,20 @@ class _EditarPerfilScreenState extends State<EditarPerfilScreen> {
                 style: TextStyle(
                   fontSize: 10,
                   color: escuro ? AfestCores.mutedDark : AfestCores.mutedLight,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _mostrarPresenca,
+                onChanged: (v) => setState(() => _mostrarPresenca = v),
+                title: const Text(
+                  'Aparecer na lista pública de participantes',
+                  style: TextStyle(fontSize: 13),
+                ),
+                subtitle: const Text(
+                  'Usado na confirmação de presença dos eventos do Barreiras 360°. Desativado por padrão.',
+                  style: TextStyle(fontSize: 10),
                 ),
               ),
               if (_erro != null) ...[

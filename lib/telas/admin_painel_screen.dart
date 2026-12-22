@@ -223,6 +223,12 @@ class _AdminPainelScreenState extends State<AdminPainelScreen> {
                 onTap: () => context.push('/admin-cidades'),
               ),
               _LinkAdmin(
+                icone: Icons.explore_rounded,
+                titulo: 'Barreiras 360°',
+                subtitulo: 'Estabelecimentos, horários, eventos verificados e presenças',
+                onTap: () => context.push('/admin-barreiras360'),
+              ),
+              _LinkAdmin(
                 icone: Icons.storefront_outlined,
                 titulo: 'Lojistas',
                 subtitulo: 'Atribuir lojistas, editar cadastros e moderar situação',

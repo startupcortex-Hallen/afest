@@ -22,6 +22,7 @@ class _AdminUsuariosScreenState extends State<AdminUsuariosScreen> {
     'prestador',
     'lojista',
     'organizador',
+    'estabelecimento',
     'admin',
   ];
   static const _funcoesExtras = [
@@ -29,6 +30,7 @@ class _AdminUsuariosScreenState extends State<AdminUsuariosScreen> {
     'lojista',
     'organizador',
     'artista',
+    'estabelecimento',
   ];
 
   final _repo = UsuarioRepositorio();
@@ -97,6 +99,8 @@ class _AdminUsuariosScreenState extends State<AdminUsuariosScreen> {
         return AfestCores.accent;
       case 'lojista':
         return AfestCores.amber;
+      case 'estabelecimento':
+        return AfestCores.accent;
       case 'artista':
         return AfestCores.success;
       default:
@@ -114,6 +118,8 @@ class _AdminUsuariosScreenState extends State<AdminUsuariosScreen> {
         return 'Prestador';
       case 'lojista':
         return 'Lojista';
+      case 'estabelecimento':
+        return 'Estabelecimento';
       case 'artista':
         return 'Artista';
       default:

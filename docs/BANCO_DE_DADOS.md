@@ -106,6 +106,44 @@ aplicada no projeto `chdzcsrwwzmmvuujbnkk` em 22/12/2026.
 - Cidades dinâmicas: `cidade_operacao_permitida` consulta `cidades.ativo`;
   validação de moderadores por trigger; leitura pública apenas de cidades ativas.
 
+## Barreiras 360° (23/12/2026)
+
+Migrations: `20261223000100_barreiras360_schema.sql` e
+`20261223000200_barreiras360_rls_rpcs.sql` (aplicadas).
+
+- `estabelecimento_categorias`, `estabelecimentos` (1:1 com conta `profiles`,
+  aprovado/verificado/destaque/fonte), `estabelecimento_fotos`,
+  `estabelecimento_horarios`, `estabelecimento_horarios_especiais`,
+  `estabelecimento_links`, `estabelecimento_fontes`,
+  `estabelecimento_favoritos`, `estabelecimento_eventos` e `evento_presencas`.
+- `profiles.mostrar_presenca_publica` (padrão falso) controla a lista pública de
+  participantes; `profiles.tipo_usuario` ganhou `estabelecimento`.
+- `eventos` ganhou `informacao_ingresso`, `informacao_data`, `atracoes`,
+  `fonte_nome`, `fonte_url`, `status_verificacao`, `verificado_em`,
+  `verificado_por` e `destaque`.
+- Views públicas: `vw_estabelecimentos_publicos`,
+  `vw_estabelecimento_fotos_publicas`, `vw_estabelecimento_horarios_publicos`,
+  `vw_estabelecimento_horarios_especiais_publicos`,
+  `vw_estabelecimento_links_publicos`, `vw_estabelecimento_fontes_publicas`,
+  `vw_eventos_360_publicos`, `vw_evento_presencas_contagem`,
+  `vw_evento_participantes_publicos`.
+- RPCs admin auditadas: `admin_listar_estabelecimentos`,
+  `admin_salvar_estabelecimento`, `admin_excluir_estabelecimento`,
+  `admin_moderar_estabelecimento`, `admin_definir_destaque_estabelecimento`,
+  `admin_salvar_horarios_estabelecimento`, `admin_salvar_horario_especial`,
+  `admin_adicionar_foto_estabelecimento`, `admin_excluir_foto_estabelecimento`,
+  `admin_salvar_link_estabelecimento`, `admin_excluir_link_estabelecimento`,
+  `admin_adicionar_fonte_estabelecimento`,
+  `admin_salvar_categoria_estabelecimento`,
+  `admin_excluir_categoria_estabelecimento`,
+  `admin_vincular_evento_estabelecimento`,
+  `admin_desvincular_evento_estabelecimento`, `admin_verificar_evento`,
+  `admin_definir_destaque_evento`, `admin_listar_presencas_360`.
+- RLS: estabelecimentos leitura própria/admin e vitrine pública via view;
+  escrita do dono limitada por colunas e reenvia para análise ao alterar dados
+  relevantes; favoritos/RSVP próprios com `conta_ativa()`; contadores e
+  participantes públicos via views; escrita admin somente por RPC.
+
 ## Backup e recuperação
 
 - Migrations são versionadas e reaplicáveis em ambiente novo.

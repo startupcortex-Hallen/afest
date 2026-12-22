@@ -8,6 +8,7 @@ class UsuarioModel {
   final String? cidadeId;
   final String? dataNascimento;
   final String status;
+  final bool mostrarPresencaPublica;
   final String criadoEm;
   final String? atualizadoEm;
 
@@ -21,6 +22,7 @@ class UsuarioModel {
     this.cidadeId,
     this.dataNascimento,
     this.status = 'ativo',
+    this.mostrarPresencaPublica = false,
     required this.criadoEm,
     this.atualizadoEm,
   });
@@ -39,6 +41,7 @@ class UsuarioModel {
       'avatar_url': avatarUrl,
       'cidade_id': cidadeId,
       'data_nascimento': dataNascimento,
+      'mostrar_presenca_publica': mostrarPresencaPublica,
     };
   }
 
@@ -53,6 +56,7 @@ class UsuarioModel {
       cidadeId: map['cidade_id'] as String?,
       dataNascimento: map['data_nascimento'] as String?,
       status: (map['status'] ?? 'ativo') as String,
+      mostrarPresencaPublica: map['mostrar_presenca_publica'] == true,
       criadoEm:
           (map['criado_em'] ?? DateTime.now().toIso8601String()) as String,
       atualizadoEm: map['atualizado_em'] as String?,
@@ -68,6 +72,7 @@ class UsuarioModel {
     String? cidadeId,
     String? dataNascimento,
     String? status,
+    bool? mostrarPresencaPublica,
   }) {
     return UsuarioModel(
       id: id,
@@ -79,6 +84,8 @@ class UsuarioModel {
       cidadeId: cidadeId ?? this.cidadeId,
       dataNascimento: dataNascimento ?? this.dataNascimento,
       status: status ?? this.status,
+      mostrarPresencaPublica:
+          mostrarPresencaPublica ?? this.mostrarPresencaPublica,
       criadoEm: criadoEm,
       atualizadoEm: atualizadoEm,
     );

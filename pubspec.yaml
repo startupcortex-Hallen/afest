@@ -1,7 +1,7 @@
 name: afest
 description: "Afest - Aplicativo de Eventos"
 publish_to: 'none'
-version: 1.1.0+5
+version: 1.2.0+6
 
 environment:
   sdk: ^3.11.5

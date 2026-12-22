@@ -22,7 +22,7 @@ class CartaoDestaque extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estilo = estiloCategoria(evento.categoriaNome);
-    final preco = evento.preco <= 0 ? 'Grátis' : formatarPreco(evento.preco);
+    final preco = evento.rotuloPrecoCard;
 
     return GestureDetector(
       onTap: onTap,
@@ -229,7 +229,7 @@ class CartaoEvento extends StatelessWidget {
   Widget build(BuildContext context) {
     final escuro = Theme.of(context).brightness == Brightness.dark;
     final estilo = estiloCategoria(evento.categoriaNome);
-    final preco = evento.preco <= 0 ? 'Grátis' : formatarPreco(evento.preco);
+    final preco = evento.rotuloPrecoCard;
     final local = [
       evento.local,
       evento.cidade,

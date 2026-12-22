@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:afest/core/preferencias.dart';
 import 'package:afest/core/tema.dart';
 import 'package:afest/telas/admin_auditoria_screen.dart';
+import 'package:afest/telas/admin_barreiras360_screen.dart';
 import 'package:afest/telas/admin_categorias_profissionais_screen.dart';
 import 'package:afest/telas/admin_cidades_screen.dart';
 import 'package:afest/telas/admin_lojistas_screen.dart';
@@ -17,10 +18,14 @@ import 'package:afest/telas/detalhe_evento_screen.dart';
 import 'package:afest/telas/editar_evento_screen.dart';
 import 'package:afest/telas/editar_organizador_screen.dart';
 import 'package:afest/telas/editar_perfil_screen.dart';
+import 'package:afest/telas/estabelecimento_detalhe_screen.dart';
+import 'package:afest/telas/evento360_detalhe_screen.dart';
 import 'package:afest/telas/gerenciar_evento_screen.dart';
 import 'package:afest/telas/legal_screens.dart';
 import 'package:afest/telas/lotes_screen.dart';
 import 'package:afest/telas/favoritos_screen.dart';
+import 'package:afest/telas/mapa_barreiras360_screen.dart';
+import 'package:afest/telas/meu_estabelecimento_screen.dart';
 import 'package:afest/telas/organizadores_admin_screen.dart';
 import 'package:afest/telas/login_screen.dart';
 import 'package:afest/telas/main_shell.dart';
@@ -50,6 +55,8 @@ final GoRouter router = GoRouter(
         autenticacao ||
         local == '/' ||
         local == '/explorar' ||
+        local == '/barreiras360' ||
+        local == '/barreiras360/mapa' ||
         local == '/servicos' ||
         local == '/meus-ingressos' ||
         local == '/perfil' ||
@@ -58,6 +65,7 @@ final GoRouter router = GoRouter(
         local == '/privacidade' ||
         local == '/suporte' ||
         local.startsWith('/evento/') ||
+        local.startsWith('/barreiras360/') ||
         local.startsWith('/profissional/') ||
         local.startsWith('/organizador/');
 
@@ -156,6 +164,33 @@ final GoRouter router = GoRouter(
       builder: (_, _) => const MainShell(initialIndex: 1),
     ),
     GoRoute(
+      path: '/barreiras360',
+      builder: (_, _) => const MainShell(initialIndex: 1),
+    ),
+    GoRoute(
+      path: '/barreiras360/estabelecimento/:id',
+      builder: (context, state) => EstabelecimentoDetalheScreen(
+        estabelecimentoId: state.pathParameters['id'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/barreiras360/evento/:id',
+      builder: (context, state) => Evento360DetalheScreen(
+        eventoId: state.pathParameters['id'] ?? '',
+      ),
+    ),
+    GoRoute(
+      path: '/barreiras360/mapa',
+      builder: (context, state) => MapaBarreiras360Screen(
+        focoEstabelecimentoId: state.uri.queryParameters['estabelecimento'],
+        focoEventoId: state.uri.queryParameters['evento'],
+      ),
+    ),
+    GoRoute(
+      path: '/meu-estabelecimento',
+      builder: (_, _) => const MeuEstabelecimentoScreen(),
+    ),
+    GoRoute(
       path: '/servicos',
       builder: (_, _) => const MainShell(initialIndex: 2),
     ),
@@ -250,6 +285,10 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/admin-auditoria',
       builder: (_, _) => const AdminAuditoriaScreen(),
+    ),
+    GoRoute(
+      path: '/admin-barreiras360',
+      builder: (_, _) => const AdminBarreiras360Screen(),
     ),
     GoRoute(
       path: '/moderacao',

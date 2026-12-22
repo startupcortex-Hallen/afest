@@ -43,6 +43,81 @@ class EventoRepositorio {
     return EventoModel.fromMapList(data);
   }
 
+  Future<List<EventoModel>> listar360Publicos({
+    String? estabelecimentoId,
+    int limite = 60,
+    int deslocamento = 0,
+  }) async {
+    final data = await _supabase.consulta(
+      () {
+        var query = _supabase
+            .table('vw_eventos_360_publicos')
+            .select();
+        if (estabelecimentoId != null && estabelecimentoId.isNotEmpty) {
+          query = query.eq('estabelecimento_id', estabelecimentoId);
+        }
+        return query
+            .order('data_inicio', ascending: true)
+            .range(deslocamento, deslocamento + limite - 1);
+      },
+      nome: 'eventos_360_publicos',
+    );
+    return EventoModel.fromMapList(data);
+  }
+
+  Future<EventoModel?> buscar360PorId(String id) async {
+    final data = await _supabase.consulta(
+      () => _supabase
+          .table('vw_eventos_360_publicos')
+          .select()
+          .eq('id', id)
+          .maybeSingle(),
+      nome: 'evento_360_publico',
+    );
+    return data == null ? null : EventoModel.fromMap(data);
+  }
+
+  Future<Map<String, dynamic>> verificar360(
+    String eventoId, {
+    String statusVerificacao = 'verificado',
+    String? fonteNome,
+    String? fonteUrl,
+    String? informacaoIngresso,
+    String? atracoes,
+    bool? destaque,
+  }) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_verificar_evento',
+        params: {
+          'p_evento_id': eventoId,
+          'p_status_verificacao': statusVerificacao,
+          'p_fonte_nome': fonteNome,
+          'p_fonte_url': fonteUrl,
+          'p_informacao_ingresso': informacaoIngresso,
+          'p_atracoes': atracoes,
+          'p_destaque': destaque,
+        },
+      ),
+      nome: 'verificar_evento_360',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
+  Future<Map<String, dynamic>> definirDestaque360(
+    String eventoId,
+    bool destaque,
+  ) async {
+    final data = await _supabase.consulta(
+      () => _supabase.client.rpc(
+        'admin_definir_destaque_evento',
+        params: {'p_evento_id': eventoId, 'p_destaque': destaque},
+      ),
+      nome: 'destaque_evento_360',
+    );
+    return data is Map<String, dynamic> ? data : <String, dynamic>{};
+  }
+
   Future<List<EventoModel>> listarTodos() async {
     final data = await _supabase.consulta(
       () => _supabase

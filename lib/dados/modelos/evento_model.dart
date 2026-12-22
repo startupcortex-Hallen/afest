@@ -27,6 +27,23 @@ class EventoModel {
   final String? politicaCancelamento;
   final String? regrasEvento;
   final String? acessibilidade;
+  final String? informacaoIngresso;
+  final String? informacaoData;
+  final String? atracoes;
+  final String? fonteNome;
+  final String? fonteUrl;
+  final String statusVerificacao;
+  final String? verificadoEm;
+  final bool destaque;
+  final String? estabelecimentoId;
+  final String? estabelecimentoNome;
+  final String? estabelecimentoSlug;
+  final String? estabelecimentoEndereco;
+  final double? estabelecimentoLatitude;
+  final double? estabelecimentoLongitude;
+  final String? estabelecimentoCategoriaNome;
+  final String? estabelecimentoCategoriaSlug;
+  final String? estabelecimentoCategoriaIcone;
 
   EventoModel({
     this.id,
@@ -55,10 +72,68 @@ class EventoModel {
     this.politicaCancelamento,
     this.regrasEvento,
     this.acessibilidade,
+    this.informacaoIngresso,
+    this.informacaoData,
+    this.atracoes,
+    this.fonteNome,
+    this.fonteUrl,
+    this.statusVerificacao = 'nao_verificado',
+    this.verificadoEm,
+    this.destaque = false,
+    this.estabelecimentoId,
+    this.estabelecimentoNome,
+    this.estabelecimentoSlug,
+    this.estabelecimentoEndereco,
+    this.estabelecimentoLatitude,
+    this.estabelecimentoLongitude,
+    this.estabelecimentoCategoriaNome,
+    this.estabelecimentoCategoriaSlug,
+    this.estabelecimentoCategoriaIcone,
   });
 
   bool get publicado => status == 'publicado';
   bool get temCoordenadas => latitude != null && longitude != null;
+  bool get temCoordenadas360 =>
+      temCoordenadas ||
+      (estabelecimentoLatitude != null && estabelecimentoLongitude != null);
+  double? get latitude360 => latitude ?? estabelecimentoLatitude;
+  double? get longitude360 => longitude ?? estabelecimentoLongitude;
+  String? get local360 =>
+      (estabelecimentoNome ?? '').trim().isNotEmpty
+      ? estabelecimentoNome
+      : local;
+  bool get gratuitoConfirmado {
+    final texto = (informacaoIngresso ?? '').toLowerCase();
+    return texto.contains('gratuit') || texto.contains('grátis');
+  }
+
+  String get precoTexto360 {
+    final info = (informacaoIngresso ?? '').trim();
+    if (info.isNotEmpty) return info;
+    if (preco <= 0) return 'Gratuito';
+    return 'A partir de R\$ ${preco.toStringAsFixed(2).replaceAll('.', ',')}';
+  }
+
+  String get rotuloPrecoCard {
+    final info = (informacaoIngresso ?? '').trim();
+    if (info.isNotEmpty) {
+      final baixo = info.toLowerCase();
+      if (baixo.contains('gratuit') || baixo.contains('grátis')) {
+        return 'Grátis';
+      }
+      if (baixo.contains('não informado') || baixo.contains('nao informado')) {
+        return 'Valor não informado';
+      }
+      return info;
+    }
+    return preco <= 0 ? 'Grátis' : formatarPreco(preco);
+  }
+
+  String get dataTexto360 {
+    final info = (informacaoData ?? '').trim();
+    if (info.isNotEmpty) return info;
+    return formatarDataHora(dataInicioIso);
+  }
 
   DateTime? get dataInicio => DateTime.tryParse(dataInicioIso ?? data);
   DateTime? get dataFim => DateTime.tryParse(dataFimIso ?? '');
@@ -153,6 +228,29 @@ class EventoModel {
       politicaCancelamento: map['politica_cancelamento'] as String?,
       regrasEvento: map['regras_evento'] as String?,
       acessibilidade: map['acessibilidade'] as String?,
+      informacaoIngresso: map['informacao_ingresso'] as String?,
+      informacaoData: map['informacao_data'] as String?,
+      atracoes: map['atracoes'] as String?,
+      fonteNome: map['fonte_nome'] as String?,
+      fonteUrl: map['fonte_url'] as String?,
+      statusVerificacao:
+          (map['status_verificacao'] ?? 'nao_verificado') as String,
+      verificadoEm: map['verificado_em'] as String?,
+      destaque: map['destaque'] == true,
+      estabelecimentoId: map['estabelecimento_id'] as String?,
+      estabelecimentoNome: map['estabelecimento_nome'] as String?,
+      estabelecimentoSlug: map['estabelecimento_slug'] as String?,
+      estabelecimentoEndereco: map['estabelecimento_endereco'] as String?,
+      estabelecimentoLatitude:
+          (map['estabelecimento_latitude'] as num?)?.toDouble(),
+      estabelecimentoLongitude:
+          (map['estabelecimento_longitude'] as num?)?.toDouble(),
+      estabelecimentoCategoriaNome:
+          map['estabelecimento_categoria_nome'] as String?,
+      estabelecimentoCategoriaSlug:
+          map['estabelecimento_categoria_slug'] as String?,
+      estabelecimentoCategoriaIcone:
+          map['estabelecimento_categoria_icone'] as String?,
     );
   }
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:afest/provedores/conteudo_provedor.dart';
 import 'package:afest/provedores/ingressos_provedor.dart';
-import 'package:afest/telas/explorar_tab.dart';
+import 'package:afest/telas/barreiras360_tab.dart';
 import 'package:afest/telas/home_tab.dart';
 import 'package:afest/telas/ingressos_tab.dart';
 import 'package:afest/telas/perfil_tab.dart';
@@ -31,7 +31,7 @@ class _MainShellState extends State<MainShell> {
         onVerTodos: () => _trocarTab(1),
         onAbrirPerfil: () => _trocarTab(4),
       ),
-      const ExplorarTab(),
+      const Barreiras360Tab(),
       const ServicosTab(),
       IngressosTab(onExplorar: () => _trocarTab(0)),
       PerfilTab(onAbrirIngressos: () => _trocarTab(3)),

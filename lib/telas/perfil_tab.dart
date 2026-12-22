@@ -25,6 +25,8 @@ class PerfilTab extends StatelessWidget {
         return 'Prestador de serviços';
       case 'lojista':
         return 'Lojista';
+      case 'estabelecimento':
+        return 'Estabelecimento';
       case 'artista':
         return 'Artista';
       default:
@@ -248,7 +250,7 @@ class PerfilTab extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     _Estatistica(
-                      valor: '1.1',
+                      valor: '1.2',
                       rotulo: 'Versão',
                       icone: Icons.auto_awesome_rounded,
                     ),
@@ -292,6 +294,12 @@ class PerfilTab extends StatelessWidget {
                     ? 'Profissão, disponibilidade e serviços'
                     : 'Cadastre sua profissão para aparecer na aba Serviços',
                 onTap: () => context.push('/meu-perfil-profissional'),
+              ),
+              _Item(
+                icone: Icons.storefront_outlined,
+                titulo: 'Meu estabelecimento',
+                subtitulo: 'Bar e restaurante, casa de shows ou espaço em Barreiras',
+                onTap: () => context.push('/meu-estabelecimento'),
               ),
               const SizedBox(height: 8),
               _Secao(titulo: 'Preferências'),
@@ -422,7 +430,7 @@ class PerfilTab extends StatelessWidget {
                   showAboutDialog(
                     context: context,
                     applicationName: 'Afest',
-                    applicationVersion: '1.1.0',
+                    applicationVersion: '1.2.0',
                     applicationLegalese:
                         'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
                   );
@@ -712,7 +720,7 @@ class _PerfilVisitante extends StatelessWidget {
                 showAboutDialog(
                   context: context,
                   applicationName: 'Afest',
-                  applicationVersion: '1.1.0',
+                  applicationVersion: '1.2.0',
                   applicationLegalese:
                       'Feito com Flutter + Supabase. Identidade inspirada na experiência Festrix, sem uso de código sem licença.',
                 );
