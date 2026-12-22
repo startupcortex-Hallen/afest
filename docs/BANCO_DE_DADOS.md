@@ -77,7 +77,8 @@ qualificados. `EXECUTE` é revogado do público e concedido apenas ao papel cert
 
 ## Serviços, profissionais, lojistas e cidades dinâmicas (22/12/2026)
 
-Migration aditiva: `20261222000100_servicos_profissionais_cidades_admin.sql`.
+Migration aditiva: `20261222000100_servicos_profissionais_cidades_admin.sql`,
+aplicada no projeto `chdzcsrwwzmmvuujbnkk` em 22/12/2026.
 
 - `categorias_profissionais` — catálogo de profissões (com seed de sugestões,
   sem profissionais fictícios).

@@ -237,10 +237,15 @@ Fluxo para cadastrar um moderador de cidade:
   a whitelist fixa do app e do banco foi substituída por consulta ao cadastro.
   Cidades novas criadas no painel aparecem no app sem nova versão.
 - Migration nova: `supabase/migrations/20261222000100_servicos_profissionais_cidades_admin.sql`
-  (aditiva/idempotente, RLS, views públicas, triggers de reaprovação e RPCs
-  auditadas em `auditoria_logs`). **Pendente de aplicação no projeto Supabase**
-  porque este ambiente não possui token/credencial administrativa do Supabase;
-  aplicar com `supabase db push` ou no SQL Editor antes de usar os novos
-  recursos em produção.
+  **aplicada no projeto Supabase `chdzcsrwwzmmvuujbnkk` em 22/12/2026** via
+  Management API em 8 blocos transacionais: 4 tabelas novas com RLS, 13
+  categorias profissionais, views públicas, triggers de reaprovação e RPCs
+  administrativas auditadas em `auditoria_logs`. Também corrigido no banco o
+  nome da cidade `Luís Eduardo Magalhães`, que estava com caracteres inválidos.
 - `flutter analyze` sem issues; `flutter test` com 36 testes aprovados; build web
   release gerado e publicado na branch `gh-pages`.
+- Testes de integração reais contra o Supabase (46 verificações aprovadas, com
+  limpeza dos dados de teste): cadastro/login, RLS, bloqueio de autoaprovação de
+  perfil e serviço, aprovação/rejeição/suspensão, CRUD de cidades, categorias,
+  profissionais, serviços e lojistas, suspensão/banimento/reativação de conta,
+  visibilidade nas views públicas e registro em auditoria.
