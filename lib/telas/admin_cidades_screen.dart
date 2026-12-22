@@ -153,9 +153,6 @@ class _AdminCidadesScreenState extends State<AdminCidadesScreen> {
       uf: ufCtrl.text.trim().toUpperCase(),
       ativo: ativo,
     );
-    nomeCtrl.dispose();
-    estadoCtrl.dispose();
-    ufCtrl.dispose();
     if (salvar != true || !mounted) return;
 
     setState(() => _processando = cidade?.id ?? 'nova');

@@ -149,10 +149,6 @@ class _AdminCategoriasProfissionaisScreenState
       ordem: int.tryParse(ordemCtrl.text.trim()) ?? 0,
       ativo: ativo,
     );
-    nomeCtrl.dispose();
-    iconeCtrl.dispose();
-    descCtrl.dispose();
-    ordemCtrl.dispose();
     if (salvar != true || !mounted) return;
 
     setState(() => _processando = categoria?.id ?? 'nova');

@@ -361,7 +361,6 @@ class _AdminUsuariosScreenState extends State<AdminUsuariosScreen> {
       ),
     );
     final motivo = motivoCtrl.text.trim();
-    motivoCtrl.dispose();
     if (confirmar != true || !mounted) return;
     setState(() => _processando = id);
     try {

@@ -95,7 +95,6 @@ class _AdminProfissionaisScreenState extends State<AdminProfissionaisScreen> {
         ],
       ),
     );
-    controller.dispose();
     return resultado;
   }
 
@@ -292,12 +291,6 @@ class _AdminProfissionaisScreenState extends State<AdminProfissionaisScreen> {
       cidadeId: cidadeId,
       disponivel: disponivel,
     );
-    nomeCtrl.dispose();
-    descCtrl.dispose();
-    telCtrl.dispose();
-    zapCtrl.dispose();
-    instaCtrl.dispose();
-    siteCtrl.dispose();
     if (salvar != true || !mounted) return;
 
     setState(() => _processando = 'prof-${profissional.id}');

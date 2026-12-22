@@ -1952,6 +1952,40 @@ begin
 end;
 $$;
 
+-- 12.11 Auditoria automática de moderadores de cidade
+create or replace function public.tg_moderador_cidade_auditar()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.auditoria_logs (usuario_id, acao, tabela, registro_id, informacoes)
+  values (
+    auth.uid(),
+    case
+      when tg_op = 'INSERT' then 'moderador_cidade_atribuido'
+      when tg_op = 'DELETE' then 'moderador_cidade_removido'
+      else 'moderador_cidade_atualizado'
+    end,
+    'moderadores_cidade',
+    coalesce(new.id, old.id)::text,
+    jsonb_build_object(
+      'profile_id', coalesce(new.profile_id, old.profile_id),
+      'cidade', coalesce(new.cidade, old.cidade)
+    )
+  );
+  return coalesce(new, old);
+end;
+$$;
+
+revoke all on function public.tg_moderador_cidade_auditar() from public, anon, authenticated;
+
+drop trigger if exists moderadores_cidade_auditar on public.moderadores_cidade;
+create trigger moderadores_cidade_auditar
+after insert or update or delete on public.moderadores_cidade
+for each row execute function public.tg_moderador_cidade_auditar();
+
 -- ---------------------------------------------------------------------------
 -- 13. Privilégios das novas funções RPC
 -- ---------------------------------------------------------------------------

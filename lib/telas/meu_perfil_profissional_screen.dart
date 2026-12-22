@@ -394,10 +394,6 @@ class _MeuPerfilProfissionalScreenState
         ),
       ),
     );
-    nomeCtrl.dispose();
-    descCtrl.dispose();
-    subCtrl.dispose();
-    precoCtrl.dispose();
     if (dados == null || !mounted) return;
 
     final profileId = context.read<AuthProvedor>().usuarioAtual?.id;

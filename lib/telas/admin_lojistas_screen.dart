@@ -92,7 +92,6 @@ class _AdminLojistasScreenState extends State<AdminLojistasScreen> {
         ],
       ),
     );
-    controller.dispose();
     return resultado;
   }
 
@@ -265,13 +264,6 @@ class _AdminLojistasScreenState extends State<AdminLojistasScreen> {
       site: siteCtrl.text.trim(),
       cidadeId: cidadeId,
     );
-    nomeCtrl.dispose();
-    descCtrl.dispose();
-    docCtrl.dispose();
-    telCtrl.dispose();
-    zapCtrl.dispose();
-    instaCtrl.dispose();
-    siteCtrl.dispose();
     if (salvar != true || !mounted) return;
     if (dados.profileId.isEmpty) return;
 
